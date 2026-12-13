@@ -1,11 +1,14 @@
-// Mobile sidebar toggle
+// Mobile drawer: tapping a chapter link closes the drawer.
+// (Open/close button handling lives in the focus-mode IIFE below.)
 (function () {
-    var btn = document.getElementById('menuBtn');
     var side = document.getElementById('sidebar');
-    if (btn && side) {
-        btn.addEventListener('click', function () { side.classList.toggle('open'); });
+    if (side) {
         side.addEventListener('click', function (e) {
-            if (e.target.closest('a')) side.classList.remove('open');
+            if (e.target.closest('a')) {
+                side.classList.remove('open');
+                var bd = document.querySelector('.sidebar-backdrop');
+                if (bd) bd.classList.remove('show');
+            }
         });
     }
 })();
@@ -159,4 +162,68 @@
         }
     }
     paint();
+})();
+
+// Sidebar close / focus-reading mode (desktop collapse + mobile drawer close)
+(function () {
+    var layout = document.querySelector('.layout');
+    var side = document.getElementById('sidebar');
+    var menuBtn = document.getElementById('menuBtn');
+    if (!layout || !side) return;
+
+    var backdrop = document.createElement('div');
+    backdrop.className = 'sidebar-backdrop';
+    backdrop.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(backdrop);
+
+    function isDesktop() { return window.innerWidth > 920; }
+    function collapsed() { return layout.classList.contains('sidebar-collapsed'); }
+
+    function setCollapsed(v, persist) {
+        layout.classList.toggle('sidebar-collapsed', v);
+        if (menuBtn) menuBtn.setAttribute('aria-label', v ? 'Open chapter list' : 'Close chapter list');
+        if (persist !== false) {
+            try { localStorage.setItem('zt-sidebar', v ? 'closed' : 'open'); } catch (e) {}
+        }
+    }
+    function closeMobile() { side.classList.remove('open'); backdrop.classList.remove('show'); }
+    function openMobile() { side.classList.add('open'); backdrop.classList.add('show'); }
+    function toggleMobile() { side.classList.contains('open') ? closeMobile() : openMobile(); }
+
+    // Close button inside the sidebar
+    var closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'side-close-btn';
+    closeBtn.textContent = '«  Close chapters — focus reading';
+    closeBtn.setAttribute('aria-label', 'Close sidebar for focus reading');
+    var anchor = side.querySelector('.nav-home') || side.querySelector('h4');
+    if (anchor) side.insertBefore(closeBtn, anchor); else side.appendChild(closeBtn);
+    closeBtn.addEventListener('click', function () {
+        if (isDesktop()) setCollapsed(true); else closeMobile();
+    });
+
+    // Topbar button: mobile toggles the drawer, desktop re-opens a collapsed sidebar
+    if (menuBtn) {
+        menuBtn.addEventListener('click', function () {
+            if (isDesktop()) { if (collapsed()) setCollapsed(false); }
+            else toggleMobile();
+        });
+    }
+
+    backdrop.addEventListener('click', closeMobile);
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape') return;
+        if (side.classList.contains('open')) closeMobile();
+        else if (isDesktop() && !collapsed()) setCollapsed(true);
+    });
+
+    // Restore saved state on desktop
+    try {
+        if (localStorage.getItem('zt-sidebar') === 'closed' && isDesktop()) setCollapsed(true, false);
+    } catch (e) {}
+
+    window.addEventListener('resize', function () {
+        if (isDesktop()) closeMobile();
+    });
 })();

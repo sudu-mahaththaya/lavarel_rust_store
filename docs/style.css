@@ -228,3 +228,28 @@ figure.shot figcaption { text-align: center; color: var(--muted); font-size: 13.
     .content { max-width: 100%; padding: 0; }
     .codeblock pre { background: #f4f4f5; color: #18181b; border: 1px solid #d4d4d8; }
 }
+
+/* --- Sidebar close / focus-reading mode --- */
+.side-close-btn {
+    width: 100%; min-height: 40px; margin: 2px 0 12px; border-radius: 10px; cursor: pointer;
+    border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.07); color: #fff;
+    font-weight: 700; font-size: 13.5px; text-align: left; padding: 9px 14px;
+}
+.side-close-btn:hover { background: var(--brand-700); }
+.sidebar-backdrop { display: none; }
+
+@media (min-width: 921px) {
+    .layout.sidebar-collapsed .sidebar { display: none; }
+    .layout.sidebar-collapsed .topbar { display: flex; }
+    .layout.sidebar-collapsed .content { max-width: 1000px; }
+    .layout.sidebar-collapsed .content p,
+    .layout.sidebar-collapsed .content li { line-height: 1.8; }
+}
+
+@media (max-width: 920px) {
+    .sidebar-backdrop {
+        position: fixed; inset: 0; background: rgba(10,8,30,.55); z-index: 90;
+    }
+    .sidebar-backdrop.show { display: block; }
+    .side-close-btn { text-align: center; }
+}
