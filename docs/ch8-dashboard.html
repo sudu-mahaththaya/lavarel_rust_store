@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ch 8 · Customer Dashboard — Zero to Hero</title>
+<link rel="preconnect" href="https://fonts.bunny.net">
+<link href="https://fonts.bunny.net/css?family=instrument-sans:400,600,700,800" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="progress"></div>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="index.html"><span class="logo">K</span><span class="title">Zero → Hero</span><small>Laravel for Rust Tutorial</small></a>
+    <a class="nav-home" href="index.html">⌂ Course Home</a>
+    <h4>Getting Started</h4>
+    <nav>
+      <a href="ch1-setup.html"><span class="num">01</span>Setup &amp; First Server</a>
+      <a href="ch2-structure.html"><span class="num">02</span>Project Anatomy</a>
+    </nav>
+    <h4>Backend</h4>
+    <nav>
+      <a href="ch3-database.html"><span class="num">03</span>Database, Models &amp; Seeders</a>
+      <a href="ch4-auth.html"><span class="num">04</span>Auth &amp; Customer Accounts</a>
+      <a href="ch5-shop.html"><span class="num">05</span>Routes, Handlers &amp; the Shop</a>
+    </nav>
+    <h4>Core Features</h4>
+    <nav>
+      <a href="ch6-cart-checkout.html"><span class="num">06</span>Cart, COD &amp; Bank Transfer</a>
+      <a href="ch7-orders.html"><span class="num">07</span>Orders, Receipts &amp; Tracking</a>
+      <a href="ch8-dashboard.html" class="active"><span class="num">08</span>Customer Dashboard</a>
+      <a href="ch9-admin.html"><span class="num">09</span>Admin Panel &amp; Offers</a>
+    </nav>
+    <h4>The Craft</h4>
+    <nav>
+      <a href="ch10-uiux.html"><span class="num">10</span>UI / UX &amp; Mobile Design</a>
+      <a href="ch11-testing.html"><span class="num">11</span>Testing Like a Pro</a>
+      <a href="ch12-deploy.html"><span class="num">12</span>Deploy Free &amp; GitHub Pages</a>
+      <a href="cheatsheet.html"><span class="num">★</span>Command Cheat Sheet</a>
+    </nav>
+    <div class="side-foot">Full source code:<br><a href="https://github.com/sudu-mahaththaya/lavarel_rust_store" target="_blank" rel="noopener">github.com/sudu-mahaththaya/lavarel_rust_store</a></div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar"><button id="menuBtn" aria-label="Open menu">☰</button><span class="t-title">Ch 8 · Dashboard</span></div>
+    <div class="content">
+      <p class="kicker">Chapter 08 · Core Features</p>
+      <h1>The Customer Dashboard</h1>
+      <p class="lead">Every registered customer gets their own <code class="inline">/account</code> space: orders, addresses, wishlist, notifications and profile. Every query is scoped to the logged-in user — ownership is enforced in the handler, and other people's records answer 404.</p>
+
+      <h2>1. The account area</h2>
+      <div class="codeblock"><span class="file-label">src/http/handlers/account/</span><pre><code>dashboard.rs    → GET   /account                 (stats + recent orders)
+orders.rs       → GET   /account/orders          (your orders only)
+profile.rs      → GET/PATCH /account/profile, PATCH /account/password
+addresses.rs    → CRUD  /account/addresses (+ set-default)
+wishlist.rs     → GET   /account/wishlist, POST /wishlist/toggle
+notifications.rs→ GET   /account/notifications (+ mark read / read-all)</code></pre></div>
+      <p>Handlers take <code class="inline">auth: Auth&lt;User&gt;</code> and filter every query by <code class="inline">user_id = auth.id()</code>. The frontend mirrors this with an <code class="inline">AccountLayout</code> (sidebar on desktop, stacked on mobile) shared by all account pages:</p>
+      <div class="codeblock"><span class="file-label">resources/js/layouts/AccountLayout.tsx (shape)</span><pre><code>const links = [
+    { href: '/account',            label: 'Dashboard',     icon: '▦' },
+    { href: '/account/orders',     label: 'My Orders',     icon: '▤' },
+    { href: '/account/addresses',  label: 'Addresses',     icon: '⌖' },
+    { href: '/account/wishlist',   label: 'Wishlist',      icon: '♥' },
+    { href: '/account/notifications', label: 'Notifications', icon: '◉', badge: notifications_count },
+    { href: '/account/profile',    label: 'Profile',       icon: '☺' },
+];</code></pre></div>
+
+      <h2>2. Addresses that speed up checkout</h2>
+      <p>Saved addresses (label, district, city, street, phone; one default) appear as a picker at checkout — returning customers fill one field instead of six. District drives the same fee function as Chapter 6.</p>
+
+      <h2>3. Wishlist &amp; reviews</h2>
+      <ul>
+        <li><strong>Wishlist</strong> — a toggle endpoint (<code class="inline">POST /wishlist/toggle</code>) flips saved state; the header heart shows the count for logged-in users. Guests clicking a heart are sent to login — wishlist requires an identity, shopping doesn't.</li>
+        <li><strong>Reviews</strong> — logged-in customers rate 1–5 stars with a title/body. Reviews are visible immediately, moderated by admins (Chapter 9), and summarised server-side into the rating aggregates you saw on product cards.</li>
+      </ul>
+
+      <h2>4. Notifications without email</h2>
+      <p>A notification is just a database row (<code class="inline">user_id, order_id, message, read_at</code>) written at the moments that matter: order placed, receipt uploaded, admin status change. Header and dashboard badges come from shared props (<code class="inline">notifications_count</code>) computed in <code class="inline">HandleInertiaRequests</code>. One helper keeps every call site identical:</p>
+      <div class="codeblock"><span class="file-label">src/support/notify.rs (shape)</span><pre><code>pub async fn notify(user_id: u64, order_id: Option&lt;u64&gt;, message: &amp;str) -&gt; Result&lt;()&gt; {
+    create!(Notification {
+        user_id,
+        order_id,
+        message: message.to_owned(),
+        read_at: None,
+    }).await?;
+    Ok(())
+}</code></pre></div>
+
+      <div class="callout exercise"><span class="c-title">Try it</span><p>1) As customer A, save an address; log in as customer B and confirm it's invisible (404 on direct URL too). 2) Wishlist a product from the shop grid and watch the header badge. 3) Place an order and read the notification; mark all read.</p></div>
+
+      <h2>Key takeaways</h2>
+      <ul>
+        <li>Scope every account query by the authenticated user — and return 404 for others' records.</li>
+        <li>One layout + shared badge props make the whole account area feel like one product.</li>
+        <li>DB-row notifications beat email plumbing at this scale: simple, testable, instant.</li>
+      </ul>
+
+      <div class="pager">
+        <a href="ch7-orders.html"><span class="dir">← Back</span><span class="t">07 · Orders, Receipts &amp; Tracking</span></a>
+        <a class="next" href="ch9-admin.html"><span class="dir">Next →</span><span class="t">09 · Admin Panel &amp; Offers</span></a>
+      </div>
+      <div class="footer">Zero → Hero Tutorial · <a href="https://github.com/sudu-mahaththaya/lavarel_rust_store" target="_blank" rel="noopener">KDX Store source on GitHub</a></div>
+    </div>
+  </div>
+</div>
+<script src="script.js"></script>
+</body>
+</html>

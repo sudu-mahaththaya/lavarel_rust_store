@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ch 11 · Testing Like a Pro — Zero to Hero</title>
+<link rel="preconnect" href="https://fonts.bunny.net">
+<link href="https://fonts.bunny.net/css?family=instrument-sans:400,600,700,800" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="progress"></div>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="index.html"><span class="logo">K</span><span class="title">Zero → Hero</span><small>Laravel for Rust Tutorial</small></a>
+    <a class="nav-home" href="index.html">⌂ Course Home</a>
+    <h4>Getting Started</h4>
+    <nav>
+      <a href="ch1-setup.html"><span class="num">01</span>Setup &amp; First Server</a>
+      <a href="ch2-structure.html"><span class="num">02</span>Project Anatomy</a>
+    </nav>
+    <h4>Backend</h4>
+    <nav>
+      <a href="ch3-database.html"><span class="num">03</span>Database, Models &amp; Seeders</a>
+      <a href="ch4-auth.html"><span class="num">04</span>Auth &amp; Customer Accounts</a>
+      <a href="ch5-shop.html"><span class="num">05</span>Routes, Handlers &amp; the Shop</a>
+    </nav>
+    <h4>Core Features</h4>
+    <nav>
+      <a href="ch6-cart-checkout.html"><span class="num">06</span>Cart, COD &amp; Bank Transfer</a>
+      <a href="ch7-orders.html"><span class="num">07</span>Orders, Receipts &amp; Tracking</a>
+      <a href="ch8-dashboard.html"><span class="num">08</span>Customer Dashboard</a>
+      <a href="ch9-admin.html"><span class="num">09</span>Admin Panel &amp; Offers</a>
+    </nav>
+    <h4>The Craft</h4>
+    <nav>
+      <a href="ch10-uiux.html"><span class="num">10</span>UI / UX &amp; Mobile Design</a>
+      <a href="ch11-testing.html" class="active"><span class="num">11</span>Testing Like a Pro</a>
+      <a href="ch12-deploy.html"><span class="num">12</span>Deploy Free &amp; GitHub Pages</a>
+      <a href="cheatsheet.html"><span class="num">★</span>Command Cheat Sheet</a>
+    </nav>
+    <div class="side-foot">Full source code:<br><a href="https://github.com/sudu-mahaththaya/lavarel_rust_store" target="_blank" rel="noopener">github.com/sudu-mahaththaya/lavarel_rust_store</a></div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar"><button id="menuBtn" aria-label="Open menu">☰</button><span class="t-title">Ch 11 · Testing</span></div>
+    <div class="content">
+      <p class="kicker">Chapter 11 · The Craft</p>
+      <h1>Testing Like a Pro</h1>
+      <p class="lead">25 HTTP feature tests cover the money paths: checkout, receipts, coupons, offers, dashboards. They run against an in-memory SQLite database, use factories, and assert on Inertia props — never on rendered text.</p>
+
+      <h2>1. How the test client works</h2>
+      <p>Tests marked <code class="inline">#[laravel::test]</code> get a fresh <code class="inline">Application</code> with a refreshed in-memory database. You drive it like a browser:</p>
+      <div class="codeblock"><span class="file-label">tests/shop_phase3.rs (extract)</span><pre><code>#[laravel::test]
+async fn shop_filters_by_price_and_sale(app: Application) -&gt; laravel::Result&lt;()&gt; {
+    make_product("Cheap Mug", 500, None, 5).await?;
+    make_product_offer("Fancy Lamp", 4000, Some(8000), 5, true).await?;
+    make_product_offer("Plain Box", 2000, Some(4000), 0, false).await?;
+
+    // Price range excludes the cheap mug.
+    app.get("/?min_price=1000&amp;max_price=5000")
+        .await
+        .assert_ok()
+        .assert_see("Fancy Lamp")
+        .assert_dont_see("Cheap Mug");
+
+    // Offers are admin-decided: only the flagged product appears,
+    // even though Plain Box also has a compare-at discount.
+    app.get("/?on_sale=true")
+        .await
+        .assert_ok()
+        .assert_see("Fancy Lamp")
+        .assert_dont_see("Plain Box");
+
+    // In stock hides the sold-out box.
+    app.get("/?in_stock=true").await.assert_ok().assert_dont_see("Plain Box");
+    Ok(())
+}</code></pre></div>
+
+      <h2>2. Acting as users, posting forms</h2>
+      <div class="codeblock"><span class="file-label">tests/account.rs (extract)</span><pre><code>#[laravel::test]
+async fn customers_can_manage_their_own_addresses(app: Application) -&gt; laravel::Result&lt;()&gt; {
+    let user = User::factory().create().await?;
+    let other = User::factory().create().await?;
+
+    app.post("/account/addresses")
+        .acting_as(&amp;user)
+        .form(address_form())
+        .await
+        .assert_redirect();
+
+    // Another customer gets 404 on the same record — ownership is enforced.
+    app.get(&amp;format!("/account/addresses/{}", /* id */ 1))
+        .acting_as(&amp;other)
+        .await
+        .assert_not_found();
+    Ok(())
+}</code></pre></div>
+
+      <h2>3. Sessions don't persist — carry cookies</h2>
+      <p>Each test request is independent. To simulate "add to cart, then checkout", either pass the session explicitly or carry cookies from the previous response:</p>
+      <div class="codeblock"><span class="file-label">pattern</span><pre><code>let response = app.post("/cart/items")
+    .form(json!({ "product_id": product.id, "quantity": 2 }))
+    .await;
+
+app.post("/checkout")
+    .with_cookies_from(&amp;response)        // session carries over
+    .form(json!({ /* ... */ }))
+    .await
+    .assert_redirect();</code></pre></div>
+      <p>Or seed the session directly: <code class="inline">.with_session(json!({"cart": [...]}))</code> — perfect for checkout-only tests.</p>
+
+      <h2>4. Assert on props, not pixels</h2>
+      <div class="callout warn"><span class="c-title">⚠ The SSR trap</span><p>With Inertia SSR the HTML body contains only the JSON props payload — static JSX copy ("Featured picks", headings) is <em>not</em> in the response. Assert on prop values (names, prices, flags) that travel in the payload, or use <code class="inline">assert_see</code> only for data-driven strings.</p></div>
+      <div class="codeblock"><span class="file-label">database assertions</span><pre><code>app.assert_database_has(
+    "products",
+    json!({ "sku": "LK-FEAT-1", "features": "Big battery\nDual SIM", "is_offer": true }),
+).await;
+
+app.assert_database_missing("orders", json!({ "phone": "0770000000" })).await;</code></pre></div>
+
+      <h2>5. Test the money paths first</h2>
+      <p>Priority order used in this repo: guest COD checkout → invalid phone rejected → bank receipt upload later → coupon discounts the total → admin-only guards (403 for customers) → ownership 404s → offers are admin-flagged only. If those stay green, the business is safe.</p>
+
+      <h2>6. Quality gates before every commit</h2>
+      <div class="codeblock"><span class="file-label">terminal</span><pre><code>cargo fmt
+cargo clippy --all-targets        # zero warnings
+cargo test                        # 25 passing
+npm run types:check               # tsc --noEmit
+npm run check                     # formatter + linter
+npm run build                     # production assets</code></pre></div>
+
+      <div class="callout exercise"><span class="c-title">Try it</span><p>Break something on purpose: remove the <code class="inline">is_offer</code> filter in <code class="inline">shop.rs</code> and run <code class="inline">cargo test shop_filters</code> — watch it fail. Restore, and add a test for one behaviour you think is missing.</p></div>
+
+      <h2>Key takeaways</h2>
+      <ul>
+        <li>Feature tests over unit theatre: drive HTTP like a user, assert on props + DB.</li>
+        <li>Factories with named states keep arrange-sections one line long.</li>
+        <li>Sessions need explicit carry-over (<code class="inline">with_cookies_from</code>) between test requests.</li>
+      </ul>
+
+      <div class="pager">
+        <a href="ch10-uiux.html"><span class="dir">← Back</span><span class="t">10 · UI / UX &amp; Mobile Design</span></a>
+        <a class="next" href="ch12-deploy.html"><span class="dir">Next →</span><span class="t">12 · Deploy Free &amp; GitHub Pages</span></a>
+      </div>
+      <div class="footer">Zero → Hero Tutorial · <a href="https://github.com/sudu-mahaththaya/lavarel_rust_store" target="_blank" rel="noopener">KDX Store source on GitHub</a></div>
+    </div>
+  </div>
+</div>
+<script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ch 3 · Database, Models &amp; Seeders — Zero to Hero</title>
+<link rel="preconnect" href="https://fonts.bunny.net">
+<link href="https://fonts.bunny.net/css?family=instrument-sans:400,600,700,800" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="progress"></div>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="index.html"><span class="logo">K</span><span class="title">Zero → Hero</span><small>Laravel for Rust Tutorial</small></a>
+    <a class="nav-home" href="index.html">⌂ Course Home</a>
+    <h4>Getting Started</h4>
+    <nav>
+      <a href="ch1-setup.html"><span class="num">01</span>Setup &amp; First Server</a>
+      <a href="ch2-structure.html"><span class="num">02</span>Project Anatomy</a>
+    </nav>
+    <h4>Backend</h4>
+    <nav>
+      <a href="ch3-database.html" class="active"><span class="num">03</span>Database, Models &amp; Seeders</a>
+      <a href="ch4-auth.html"><span class="num">04</span>Auth &amp; Customer Accounts</a>
+      <a href="ch5-shop.html"><span class="num">05</span>Routes, Handlers &amp; the Shop</a>
+    </nav>
+    <h4>Core Features</h4>
+    <nav>
+      <a href="ch6-cart-checkout.html"><span class="num">06</span>Cart, COD &amp; Bank Transfer</a>
+      <a href="ch7-orders.html"><span class="num">07</span>Orders, Receipts &amp; Tracking</a>
+      <a href="ch8-dashboard.html"><span class="num">08</span>Customer Dashboard</a>
+      <a href="ch9-admin.html"><span class="num">09</span>Admin Panel &amp; Offers</a>
+    </nav>
+    <h4>The Craft</h4>
+    <nav>
+      <a href="ch10-uiux.html"><span class="num">10</span>UI / UX &amp; Mobile Design</a>
+      <a href="ch11-testing.html"><span class="num">11</span>Testing Like a Pro</a>
+      <a href="ch12-deploy.html"><span class="num">12</span>Deploy Free &amp; GitHub Pages</a>
+      <a href="cheatsheet.html"><span class="num">★</span>Command Cheat Sheet</a>
+    </nav>
+    <div class="side-foot">Full source code:<br><a href="https://github.com/sudu-mahaththaya/lavarel_rust_store" target="_blank" rel="noopener">github.com/sudu-mahaththaya/lavarel_rust_store</a></div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar"><button id="menuBtn" aria-label="Open menu">☰</button><span class="t-title">Ch 3 · Database</span></div>
+    <div class="content">
+      <p class="kicker">Chapter 03 · Backend</p>
+      <h1>Database, Models &amp; Seeders</h1>
+      <p class="lead">Schema changes are forward-only migration files. Models are typed structs with macros for queries, relationships, factories and policies. Money is <code class="inline">Decimal</code>, never float.</p>
+
+      <h2>1. Migrations: one file per change</h2>
+      <p>Each migration is a small Rust function with a timestamped filename, so they run in order on every database. This is the real products migration:</p>
+      <div class="codeblock"><span class="file-label">database/migrations/2026_01_01_000003_create_products_table.rs</span><pre><code>use laravel::db::Transaction;
+
+pub async fn migrate(tx: &amp;mut Transaction&lt;'_&gt;) -&gt; laravel::Result&lt;()&gt; {
+    tx.schema()
+        .create("products", |table| {
+            table.id();
+            table
+                .foreign_id("category_id")
+                .nullable()
+                .references("categories")
+                .null_on_delete();
+            table.string("name");
+            table.string("slug").unique();
+            table.string("sku").unique();
+            table.text("description").nullable();
+            table.decimal("price", 12, 2);
+            table.decimal("compare_at_price", 12, 2).nullable();
+            table.integer("stock").default(0);
+            table.string("image_url").nullable();
+            table.boolean("is_active").default(true);
+            table.timestamps();
+
+            table.index(["is_active", "category_id"]);
+        })
+        .await
+}</code></pre></div>
+      <div class="callout tip"><span class="c-title">Design decisions to copy</span><p><strong>Slug + SKU</strong> are unique — products are addressed by slug in URLs, found by SKU in support. <strong>Money is <code class="inline">decimal(12,2)</code></strong> (a "compare_at_price" lets the UI show discounts without inventing fake ones). An index on <code class="inline">(is_active, category_id)</code> matches the shop's hot query.</p></div>
+      <p>Later changes are new files, never edits — e.g. <code class="inline">000014_add_features_to_products_table.rs</code> adds one nullable text column:</p>
+      <div class="codeblock"><span class="file-label">database/migrations/2026_01_01_000014_add_features_to_products_table.rs</span><pre><code>tx.schema()
+    .alter("products", |table| {
+        table.text("features").nullable();
+    })</code></pre></div>
+
+      <h2>2. Models: typed structs</h2>
+      <div class="codeblock"><span class="file-label">src/models/product.rs (extract)</span><pre><code>#[model]
+pub struct Product {
+    pub id: u64,
+    pub category_id: Option&lt;u64&gt;,
+    pub name: String,
+    pub slug: String,
+    pub sku: String,
+    pub description: Option&lt;String&gt;,
+    pub price: Decimal,
+    pub compare_at_price: Option&lt;Decimal&gt;,
+    #[default]
+    pub stock: i64,
+    pub image_url: Option&lt;String&gt;,
+    #[default]
+    pub is_active: bool,
+    #[default]
+    pub is_featured: bool,
+    #[default]
+    pub is_offer: bool,
+    pub features: Option&lt;String&gt;,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
+
+    #[belongs_to]
+    pub category: BelongsTo&lt;Option&lt;Category&gt;&gt;,
+}</code></pre></div>
+      <p>The <code class="inline">#[model]</code> macro generates queries like <code class="inline">Product::query().with(Product::category)</code>, column handles like <code class="inline">Product::is_active.eq(true)</code>, and serialization to the frontend (money as strings, so JavaScript never loses precision — format with <code class="inline">formatLKR</code>).</p>
+
+      <h2>3. Factories: test data next to the model</h2>
+      <div class="codeblock"><span class="file-label">src/models/product.rs</span><pre><code>#[factory(Product)]
+pub struct ProductFactory;
+
+impl ProductFactory {
+    fn definition(fake: &amp;mut Faker) -&gt; impl IntoCreate&lt;Product&gt; {
+        create!(Product {
+            name: fake.words(3),
+            slug: fake.unique().slug(),
+            sku: format!("LK-{}", fake.unique().alphanumeric(8).to_uppercase()),
+            description: Some(fake.paragraphs(2)),
+            price: fake.decimal(50..5000, 2),
+            stock: fake.number::&lt;i64&gt;(1..50),
+        })
+    }
+
+    pub fn out_of_stock(self) -&gt; Self {
+        self.state(|product, _| product.stock(0))
+    }
+}</code></pre></div>
+      <p>Named states (<code class="inline">out_of_stock()</code>, <code class="inline">admin()</code>) keep tests readable: <code class="inline">Product::factory().out_of_stock().create().await?</code></p>
+
+      <h2>4. Seeders: a believable catalogue</h2>
+      <p>The seeder creates the admin + demo customer, 4 categories, 8 realistic Sri Lankan products, and coupons — so a fresh <code class="inline">migrate:fresh --seed</code> gives a store you can actually click through:</p>
+      <div class="codeblock"><span class="file-label">database/seeders/mod.rs (extract)</span><pre><code>create!(Product {
+    category_id: Some(category_ids[*cat]),
+    name: *name,
+    slug: sri_lanka::slugify(&amp;format!("{name} {sku}")),
+    sku,
+    description: Some((*description).to_owned()),
+    price: Decimal::from(*price),
+    compare_at_price: compare.map(Decimal::from),
+    stock: 25,
+    image_url: Some(format!("https://picsum.photos/seed/kdx{index}/800/800")),
+    is_active: true,
+    is_featured: index &lt; 2,
+    is_offer: matches!(index, 1 | 4),
+    features: if index == 0 { Some("...".to_owned()) } else { None },
+})</code></pre></div>
+
+      <h2>5. Querying patterns you'll reuse everywhere</h2>
+      <div class="codeblock"><span class="file-label">handlers (extracts)</span><pre><code>// Active products in a category, newest first, with relations eager-loaded
+let products = Product::query()
+    .filter(Product::is_active.eq(true) &amp; Product::category_id.eq(id))
+    .with(Product::category)
+    .order_by(Product::created_at.desc())
+    .get().await?;
+
+// Find or 404
+let product = Product::query()
+    .filter(Product::slug.eq(slug) &amp; Product::is_active.eq(true))
+    .first_or_fail().await?;</code></pre></div>
+
+      <div class="callout exercise"><span class="c-title">Try it</span><p>1) Add a migration that adds a <code class="inline">weight_grams</code> integer column to products, migrate, and confirm it runs. 2) Use the factory in a quick test to create 3 products and assert the count. 3) Re-run <code class="inline">migrate:fresh --seed</code> to reset.</p></div>
+
+      <h2>Key takeaways</h2>
+      <ul>
+        <li>Forward-only migrations, timestamped names, compiled into the binary.</li>
+        <li><code class="inline">Decimal</code> for money everywhere; unique slug/SKU for people-facing lookups.</li>
+        <li>Factories + named states make tests and seeders one-liners.</li>
+      </ul>
+
+      <div class="pager">
+        <a href="ch2-structure.html"><span class="dir">← Back</span><span class="t">02 · Project Anatomy</span></a>
+        <a class="next" href="ch4-auth.html"><span class="dir">Next →</span><span class="t">04 · Auth &amp; Customer Accounts</span></a>
+      </div>
+      <div class="footer">Zero → Hero Tutorial · <a href="https://github.com/sudu-mahaththaya/lavarel_rust_store" target="_blank" rel="noopener">KDX Store source on GitHub</a></div>
+    </div>
+  </div>
+</div>
+<script src="script.js"></script>
+</body>
+</html>

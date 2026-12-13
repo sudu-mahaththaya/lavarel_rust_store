@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ch 9 · Admin Panel &amp; Offers — Zero to Hero</title>
+<link rel="preconnect" href="https://fonts.bunny.net">
+<link href="https://fonts.bunny.net/css?family=instrument-sans:400,600,700,800" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="progress"></div>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="index.html"><span class="logo">K</span><span class="title">Zero → Hero</span><small>Laravel for Rust Tutorial</small></a>
+    <a class="nav-home" href="index.html">⌂ Course Home</a>
+    <h4>Getting Started</h4>
+    <nav>
+      <a href="ch1-setup.html"><span class="num">01</span>Setup &amp; First Server</a>
+      <a href="ch2-structure.html"><span class="num">02</span>Project Anatomy</a>
+    </nav>
+    <h4>Backend</h4>
+    <nav>
+      <a href="ch3-database.html"><span class="num">03</span>Database, Models &amp; Seeders</a>
+      <a href="ch4-auth.html"><span class="num">04</span>Auth &amp; Customer Accounts</a>
+      <a href="ch5-shop.html"><span class="num">05</span>Routes, Handlers &amp; the Shop</a>
+    </nav>
+    <h4>Core Features</h4>
+    <nav>
+      <a href="ch6-cart-checkout.html"><span class="num">06</span>Cart, COD &amp; Bank Transfer</a>
+      <a href="ch7-orders.html"><span class="num">07</span>Orders, Receipts &amp; Tracking</a>
+      <a href="ch8-dashboard.html"><span class="num">08</span>Customer Dashboard</a>
+      <a href="ch9-admin.html" class="active"><span class="num">09</span>Admin Panel &amp; Offers</a>
+    </nav>
+    <h4>The Craft</h4>
+    <nav>
+      <a href="ch10-uiux.html"><span class="num">10</span>UI / UX &amp; Mobile Design</a>
+      <a href="ch11-testing.html"><span class="num">11</span>Testing Like a Pro</a>
+      <a href="ch12-deploy.html"><span class="num">12</span>Deploy Free &amp; GitHub Pages</a>
+      <a href="cheatsheet.html"><span class="num">★</span>Command Cheat Sheet</a>
+    </nav>
+    <div class="side-foot">Full source code:<br><a href="https://github.com/sudu-mahaththaya/lavarel_rust_store" target="_blank" rel="noopener">github.com/sudu-mahaththaya/lavarel_rust_store</a></div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar"><button id="menuBtn" aria-label="Open menu">☰</button><span class="t-title">Ch 9 · Admin Panel</span></div>
+    <div class="content">
+      <p class="kicker">Chapter 09 · Core Features</p>
+      <h1>Admin Panel &amp; Admin-Decided Offers</h1>
+      <p class="lead">Staff get <code class="inline">/admin</code>: product &amp; category CRUD, image uploads, order processing with receipt verification, coupons, customer lists, and review moderation. One design principle runs through it: <strong>the admin decides what the storefront promotes</strong>.</p>
+
+      <h2>1. The product form (the heart of the panel)</h2>
+      <p>One validated form struct drives both create and update:</p>
+      <div class="codeblock"><span class="file-label">src/http/handlers/admin/products.rs (extract)</span><pre><code>pub struct ProductForm {
+    #[validate(required, max_length(255))]
+    pub name: String,
+    #[validate(required, max_length(64))]
+    pub sku: String,
+    #[validate(exists(Category::id))]
+    pub category_id: Option&lt;u64&gt;,
+    pub description: Option&lt;String&gt;,
+    #[validate(required)]
+    pub price: Decimal,
+    pub compare_at_price: Option&lt;Decimal&gt;,
+    #[validate(min_value(0))]
+    pub stock: i64,
+    #[validate(max_length(2048))]
+    pub image_url: Option&lt;String&gt;,
+    #[validate(max_length(4000))]
+    pub features: Option&lt;String&gt;,          // one feature per line
+    #[validate(image, max_kilobytes(4096))]
+    pub image: Option&lt;UploadedFile&gt;,       // multipart upload alternative
+    #[serde(default = "default_true")]
+    pub is_active: bool,
+    #[serde(default)]
+    pub is_featured: bool,
+    #[serde(default)]
+    pub is_offer: bool,                     // admin-decided offers (below)
+}</code></pre></div>
+      <p>The React form (<code class="inline">components/admin/ProductForm.tsx</code>) binds every field with Inertia's <code class="inline">useForm</code>; checkboxes for Active / Featured / Offer; a textarea for features; an upload input that falls back to the public <code class="inline">/uploads/{filename}</code> route.</p>
+
+      <h2>2. Product features → Highlights checklist</h2>
+      <p>The <code class="inline">features</code> column stores newline-separated bullet points typed by the admin. The product page renders them as a checked highlights list — no separate features table needed:</p>
+      <div class="codeblock"><span class="file-label">resources/js/pages/Shop/Show.tsx (shape)</span><pre><code>{product.features &amp;&amp; (
+  &lt;div&gt;
+    &lt;h2&gt;Highlights&lt;/h2&gt;
+    &lt;ul&gt;
+      {product.features.split('\n').map(l =&gt; l.trim()).filter(Boolean).map(line =&gt; (
+        &lt;li key={line}&gt;&lt;span className="check"&gt;✓&lt;/span&gt;{line}&lt;/li&gt;
+      ))}
+    &lt;/ul&gt;
+  &lt;/div&gt;
+)}</code></pre></div>
+
+      <h2>3. Offers are admin-decided — by design</h2>
+      <p>An early version auto-built the offers rail from "biggest compare-at discount". That makes the storefront promote whatever happens to have a markdown — including mistakes. The fix is one boolean:</p>
+      <div class="codeblock"><span class="file-label">shop filter + rail (src/http/handlers/shop.rs)</span><pre><code>// Offers page (/ ?on_sale=true): only admin-flagged products
+if filters.on_sale == Some(true) {
+    query = query.filter(Product::is_offer.eq(true));
+}
+
+// Homepage rail: flagged offers, biggest % off first
+let mut deals = Product::query()
+    .filter(Product::is_active.eq(true) &amp; Product::is_offer.eq(true) &amp; Product::stock.gt(0))
+    .with(Product::category)
+    .get().await?;
+deals.sort_by(|a, b| discount_pct(a).cmp(&amp;discount_pct(b)).reverse());</code></pre></div>
+      <div class="callout tip"><span class="c-title">The lesson</span><p>Storefront merchandising is a human decision. Data (compare-at prices) can <em>inform</em> it; it should never <em>be</em> it. A test locks this in: a discounted-but-unflagged product must not appear under Offers (<code class="inline">tests/shop_phase3.rs</code>).</p></div>
+
+      <h2>4. Orders: verify receipts, move statuses</h2>
+      <p>The admin order list/detail shows payment method, uploads (via the admin-only receipt route), and status actions. Verifying a receipt flips <code class="inline">receipt_uploaded → paid</code>; rejecting asks for a re-upload. Every transition notifies the customer (Chapter 8).</p>
+
+      <h2>5. The rest of the panel</h2>
+      <ul>
+        <li><strong>Categories</strong> — simple CRUD driving the shop pills.</li>
+        <li><strong>Coupons</strong> — code, percent/fixed, min subtotal, expiry, usage cap; guarded by the same admin policy.</li>
+        <li><strong>Customers</strong> — accounts list with order history per customer.</li>
+        <li><strong>Reviews</strong> — moderation queue: hide or delete abusive reviews.</li>
+        <li><strong>Dashboard</strong> — counts and recent orders at a glance.</li>
+      </ul>
+      <p>All admin routes sit behind <code class="inline">Authenticate</code> + an admin check returning 403 for customers — verified by tests on every mutating endpoint.</p>
+
+      <div class="callout exercise"><span class="c-title">Try it</span><p>1) As admin, add a product with 3 feature lines, tick Featured + Offer, and view its page and the homepage rail. 2) Unticking Offer should remove it from <code class="inline">/?on_sale=true</code> instantly. 3) Upload a product image and confirm it loads from <code class="inline">/uploads/…</code>.</p></div>
+
+      <h2>Key takeaways</h2>
+      <ul>
+        <li>One validated form struct powers create + update; the frontend mirrors it field-for-field.</li>
+        <li>Free-text features (newline list) beat a features table for admin ergonomics.</li>
+        <li>Promotions are explicit admin flags — tested so they stay that way.</li>
+      </ul>
+
+      <div class="pager">
+        <a href="ch8-dashboard.html"><span class="dir">← Back</span><span class="t">08 · Customer Dashboard</span></a>
+        <a class="next" href="ch10-uiux.html"><span class="dir">Next →</span><span class="t">10 · UI / UX &amp; Mobile Design</span></a>
+      </div>
+      <div class="footer">Zero → Hero Tutorial · <a href="https://github.com/sudu-mahaththaya/lavarel_rust_store" target="_blank" rel="noopener">KDX Store source on GitHub</a></div>
+    </div>
+  </div>
+</div>
+<script src="script.js"></script>
+</body>
+</html>

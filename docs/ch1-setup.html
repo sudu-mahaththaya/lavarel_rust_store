@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ch 1 · Setup &amp; First Server — Zero to Hero</title>
+<link rel="preconnect" href="https://fonts.bunny.net">
+<link href="https://fonts.bunny.net/css?family=instrument-sans:400,600,700,800" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="progress"></div>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="index.html"><span class="logo">K</span><span class="title">Zero → Hero</span><small>Laravel for Rust Tutorial</small></a>
+    <a class="nav-home" href="index.html">⌂ Course Home</a>
+    <h4>Getting Started</h4>
+    <nav>
+      <a href="ch1-setup.html" class="active"><span class="num">01</span>Setup &amp; First Server</a>
+      <a href="ch2-structure.html"><span class="num">02</span>Project Anatomy</a>
+    </nav>
+    <h4>Backend</h4>
+    <nav>
+      <a href="ch3-database.html"><span class="num">03</span>Database, Models &amp; Seeders</a>
+      <a href="ch4-auth.html"><span class="num">04</span>Auth &amp; Customer Accounts</a>
+      <a href="ch5-shop.html"><span class="num">05</span>Routes, Handlers &amp; the Shop</a>
+    </nav>
+    <h4>Core Features</h4>
+    <nav>
+      <a href="ch6-cart-checkout.html"><span class="num">06</span>Cart, COD &amp; Bank Transfer</a>
+      <a href="ch7-orders.html"><span class="num">07</span>Orders, Receipts &amp; Tracking</a>
+      <a href="ch8-dashboard.html"><span class="num">08</span>Customer Dashboard</a>
+      <a href="ch9-admin.html"><span class="num">09</span>Admin Panel &amp; Offers</a>
+    </nav>
+    <h4>The Craft</h4>
+    <nav>
+      <a href="ch10-uiux.html"><span class="num">10</span>UI / UX &amp; Mobile Design</a>
+      <a href="ch11-testing.html"><span class="num">11</span>Testing Like a Pro</a>
+      <a href="ch12-deploy.html"><span class="num">12</span>Deploy Free &amp; GitHub Pages</a>
+      <a href="cheatsheet.html"><span class="num">★</span>Command Cheat Sheet</a>
+    </nav>
+    <div class="side-foot">Full source code:<br><a href="https://github.com/sudu-mahaththaya/lavarel_rust_store" target="_blank" rel="noopener">github.com/sudu-mahaththaya/lavarel_rust_store</a></div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar"><button id="menuBtn" aria-label="Open menu">☰</button><span class="t-title">Ch 1 · Setup</span></div>
+    <div class="content">
+      <p class="kicker">Chapter 01 · Getting Started</p>
+      <h1>Setup &amp; Your First Server</h1>
+      <p class="lead">Install the toolchain, create the application skeleton, configure your environment, run the migrations, and boot the server. By the end of this chapter you will have a running store with seeded products.</p>
+
+      <h2>1. What you need</h2>
+      <ul>
+        <li><strong>Rust</strong> (stable) — via <code class="inline">rustup</code></li>
+        <li><strong>Node.js 22+</strong> and npm — for the React/TypeScript frontend</li>
+        <li><strong>Git</strong> — to version-control as you go</li>
+        <li>No database server needed locally: the app uses <strong>SQLite</strong> in development.</li>
+      </ul>
+      <div class="codeblock"><span class="file-label">terminal</span><pre><code># Rust
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+rustc --version        # expect 1.8x+
+
+# Node 22 (any version manager works: fnm, nvm, volta...)
+node --version         # expect v22.x
+npm --version</code></pre></div>
+
+      <h2>2. Create the application</h2>
+      <p>Laravel for Rust applications are ordinary Cargo projects using the <code class="inline">laravel-rust</code> crate with Inertia. The framework ships a starter; follow the version-matched installation guide in the crate docs (<code class="inline">docs/installation.md</code> inside the installed crate), or scaffold from the <a href="https://github.com/sudu-mahaththaya/lavarel_rust_store" target="_blank" rel="noopener">KDX Store repo</a> and delete what you don't need yet. The finished project layout is:</p>
+      <div class="codeblock"><span class="file-label">terminal</span><pre><code>git clone https://github.com/sudu-mahaththaya/lavarel_rust_store.git kdx-store
+cd kdx-store
+npm install            # frontend dependencies
+cp .env.example .env   # local environment (never committed)</code></pre></div>
+
+      <h2>3. Configure `.env`</h2>
+      <p>The app reads configuration from environment variables (a local `.env` file in development, host settings in production). For local SQLite development:</p>
+      <div class="codeblock"><span class="file-label">.env (local dev)</span><pre><code>APP_ENV=local
+APP_DEBUG=true
+APP_KEY=                 # fill next step
+APP_URL=http://localhost:8000
+DATABASE_URL=sqlite://storage/app/database.sqlite?mode=rwc
+SESSION_DRIVER=database
+CACHE_STORE=database
+QUEUE_CONNECTION=sync</code></pre></div>
+      <div class="codeblock"><span class="file-label">terminal</span><pre><code># Generate a fresh APP_KEY (prints base64:... — paste it into .env)
+cargo run -- key:generate --show</code></pre></div>
+      <div class="callout warn"><span class="c-title">⚠ Secrets stay local</span><p><code class="inline">.env</code> is git-ignored. Never commit it, and never reuse your dev <code class="inline">APP_KEY</code> in production — generate a different one per environment (Chapter 12).</p></div>
+
+      <h2>4. Migrate + seed</h2>
+      <p>Migrations in this framework are Rust functions discovered from <code class="inline">database/migrations/</code> and compiled into the binary. One command creates <em>all</em> tables and loads demo data (admin user, categories, products, coupons):</p>
+      <div class="codeblock"><span class="file-label">terminal</span><pre><code>cargo run -- migrate:fresh --seed
+# Migrating `2026_01_01_000003_create_products_table`...
+# ...
+# 18 migrations ran.
+# Database seeded.</code></pre></div>
+
+      <h2>5. Build assets &amp; run</h2>
+      <div class="codeblock"><span class="file-label">terminal</span><pre><code>npm run build          # compile React/TypeScript to public/build
+cargo run              # or: ./target/debug/kdx_store
+# Server running at `http://127.0.0.1:8000`</code></pre></div>
+      <p>Open <code class="inline">http://localhost:8000</code> — you should see the shop homepage. The health endpoint is <code class="inline">GET /up</code> (returns 200 once booted); load balancers and deployment platforms use it.</p>
+
+      <h2>6. The everyday commands</h2>
+      <div class="table-wrap"><table>
+        <tr><th>Task</th><th>Command</th></tr>
+        <tr><td>Run server (dev)</td><td><code>cargo run</code> — add <code>-- serve</code> equivalents via the binary directly</td></tr>
+        <tr><td>Frontend dev</td><td><code>npm run dev</code></td></tr>
+        <tr><td>Build frontend</td><td><code>npm run build</code></td></tr>
+        <tr><td>Type-check frontend</td><td><code>npm run types:check</code></td></tr>
+        <tr><td>Lint frontend</td><td><code>npm run check</code> / <code>npm run check:fix</code></td></tr>
+        <tr><td>Tests</td><td><code>cargo test</code> (filter: <code>cargo test posts</code>)</td></tr>
+        <tr><td>Lint Rust</td><td><code>cargo clippy --all-targets</code></td></tr>
+        <tr><td>Format Rust</td><td><code>cargo fmt</code></td></tr>
+        <tr><td>Artisan-style tasks</td><td><code>cargo run -- migrate</code>, <code>route:list</code>, <code>key:generate --show</code></td></tr>
+      </table></div>
+      <p class="lead" style="font-size:15.5px">If the <code class="inline">laravel</code> CLI is installed, the same tasks are <code class="inline">laravel migrate</code>, <code class="inline">laravel route:list</code>, etc.</p>
+
+      <div class="callout exercise"><span class="c-title">Try it</span><p>1) Boot the server and visit <code class="inline">/up</code>, <code class="inline">/</code> and one product page. 2) Log in with the seeded admin (<code class="inline">admin@kdxstore.lk</code> / <code class="inline">password</code>) and find the admin link. 3) Run <code class="inline">cargo test</code> and confirm everything passes before changing a line.</p></div>
+
+      <h2>Key takeaways</h2>
+      <ul>
+        <li>One Rust binary serves the whole app; Inertia connects it to React pages without a separate API.</li>
+        <li>SQLite locally = zero-setup; Postgres in production via <code class="inline">DATABASE_URL</code>.</li>
+        <li><code class="inline">.env</code> holds secrets — git-ignored, unique per environment.</li>
+      </ul>
+
+      <div class="pager">
+        <a href="index.html"><span class="dir">← Back</span><span class="t">Course Home</span></a>
+        <a class="next" href="ch2-structure.html"><span class="dir">Next →</span><span class="t">02 · Project Anatomy</span></a>
+      </div>
+      <div class="footer">Zero → Hero Tutorial · <a href="https://github.com/sudu-mahaththaya/lavarel_rust_store" target="_blank" rel="noopener">KDX Store source on GitHub</a></div>
+    </div>
+  </div>
+</div>
+<script src="script.js"></script>
+</body>
+</html>

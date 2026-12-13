@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ch 2 · Project Anatomy — Zero to Hero</title>
+<link rel="preconnect" href="https://fonts.bunny.net">
+<link href="https://fonts.bunny.net/css?family=instrument-sans:400,600,700,800" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="progress"></div>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="index.html"><span class="logo">K</span><span class="title">Zero → Hero</span><small>Laravel for Rust Tutorial</small></a>
+    <a class="nav-home" href="index.html">⌂ Course Home</a>
+    <h4>Getting Started</h4>
+    <nav>
+      <a href="ch1-setup.html"><span class="num">01</span>Setup &amp; First Server</a>
+      <a href="ch2-structure.html" class="active"><span class="num">02</span>Project Anatomy</a>
+    </nav>
+    <h4>Backend</h4>
+    <nav>
+      <a href="ch3-database.html"><span class="num">03</span>Database, Models &amp; Seeders</a>
+      <a href="ch4-auth.html"><span class="num">04</span>Auth &amp; Customer Accounts</a>
+      <a href="ch5-shop.html"><span class="num">05</span>Routes, Handlers &amp; the Shop</a>
+    </nav>
+    <h4>Core Features</h4>
+    <nav>
+      <a href="ch6-cart-checkout.html"><span class="num">06</span>Cart, COD &amp; Bank Transfer</a>
+      <a href="ch7-orders.html"><span class="num">07</span>Orders, Receipts &amp; Tracking</a>
+      <a href="ch8-dashboard.html"><span class="num">08</span>Customer Dashboard</a>
+      <a href="ch9-admin.html"><span class="num">09</span>Admin Panel &amp; Offers</a>
+    </nav>
+    <h4>The Craft</h4>
+    <nav>
+      <a href="ch10-uiux.html"><span class="num">10</span>UI / UX &amp; Mobile Design</a>
+      <a href="ch11-testing.html"><span class="num">11</span>Testing Like a Pro</a>
+      <a href="ch12-deploy.html"><span class="num">12</span>Deploy Free &amp; GitHub Pages</a>
+      <a href="cheatsheet.html"><span class="num">★</span>Command Cheat Sheet</a>
+    </nav>
+    <div class="side-foot">Full source code:<br><a href="https://github.com/sudu-mahaththaya/lavarel_rust_store" target="_blank" rel="noopener">github.com/sudu-mahaththaya/lavarel_rust_store</a></div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar"><button id="menuBtn" aria-label="Open menu">☰</button><span class="t-title">Ch 2 · Project Anatomy</span></div>
+    <div class="content">
+      <p class="kicker">Chapter 02 · Getting Started</p>
+      <h1>Project Anatomy</h1>
+      <p class="lead">A Laravel for Rust app is a normal Cargo project with a few extra conventions. Learn where things live, and you will always know where a new feature belongs.</p>
+
+      <h2>The tree</h2>
+      <div class="codeblock"><span class="file-label">project root</span><pre><code>src/
+  app.rs            ← Application::configure() — migrations, auth, routing, middleware
+  lib.rs, main.rs   ← binary entry (main just calls app)
+  routes/           ← web.rs, api.rs, channels.rs — URL → handler mapping
+  http/handlers/    ← request handlers, organised by resource
+    shop.rs, checkout.rs, orders.rs, auth.rs, pages.rs ...
+    account/        ← customer dashboard handlers
+    admin/          ← admin panel handlers (products, orders, coupons...)
+  http/middleware/  ← HandleInertiaRequests (shared props) etc.
+  models/           ← DB models; factory + policy live beside each model
+  config/           ← typed config structs (store.rs: shop/bank details)
+  support/          ← cross-cutting helpers (sri_lanka.rs, cart.rs, coupon.rs)
+  console/ events/ listeners/
+database/
+  migrations/       ← forward-only SQL migrations (Rust fns, compiled in)
+  seeders/mod.rs    ← demo data
+resources/
+  js/pages/         ← Inertia React pages (Shop/, Admin/, Account/, Auth/...)
+  js/components/    ← shared components (ProductCard, layout pieces)
+  js/layouts/       ← AppLayout, AccountLayout
+  js/types/         ← shared TypeScript types mirroring Rust models
+  css/app.css       ← Tailwind v4 theme tokens (brand palette)
+  views/app.html    ← the single root HTML view Inertia renders into
+public/build/       ← compiled frontend assets (git-ignored, built at deploy)
+tests/              ← feature tests (#[laravel::test])</code></pre></div>
+
+      <h2>How a request flows</h2>
+      <ol>
+        <li><strong>Route</strong> in <code class="inline">src/routes/web.rs</code> maps <code class="inline">GET /products/{slug}</code> to a handler function.</li>
+        <li><strong>Middleware</strong> runs (session, CSRF, auth guards). <code class="inline">HandleInertiaRequests</code> shares global props: the logged-in user, cart count, shop config.</li>
+        <li><strong>Handler</strong> receives typed extractors — <code class="inline">Auth</code>, <code class="inline">Valid&lt;T&gt;</code> for bodies, <code class="inline">Query&lt;T&gt;</code> for query strings — does its work, and returns <code class="inline">inertia("Shop/Show", props)</code>.</li>
+        <li><strong>Inertia</strong> renders the matching React page (<code class="inline">resources/js/pages/Shop/Show.tsx</code>) with those props as typed data. No REST API in between.</li>
+      </ol>
+
+      <h2>Where new code goes (the rules)</h2>
+      <div class="table-wrap"><table>
+        <tr><th>You add…</th><th>Put it in…</th><th>Pattern</th></tr>
+        <tr><td>A page/endpoint</td><td><code>src/http/handlers/&lt;resource&gt;.rs</code> + route in <code>web.rs</code></td><td>Resource verbs: index/show/create/store/edit/update/destroy</td></tr>
+        <tr><td>A table</td><td><code>database/migrations/</code></td><td>New timestamped file; forward-only, never edit shipped migrations</td></tr>
+        <tr><td>A model</td><td><code>src/models/&lt;name&gt;.rs</code></td><td>Factory + policy in the same file</td></tr>
+        <tr><td>Shared logic</td><td><code>src/support/</code></td><td>Plain functions (fees, cart, coupons) — no speculative layers</td></tr>
+        <tr><td>A React page</td><td><code>resources/js/pages/&lt;Area&gt;/</code></td><td>Props type imported from <code>resources/js/types</code></td></tr>
+        <tr><td>Tests</td><td><code>tests/</code></td><td>HTTP feature tests with fakes</td></tr>
+      </table></div>
+
+      <div class="callout tip"><span class="c-title">Golden rule</span><p>Handlers stay lean: extract input, check policy, touch the database, return Inertia or a redirect. Business rules that several handlers share (delivery fees, coupon math) live in <code class="inline">src/support/</code> as small pure functions.</p></div>
+
+      <h2>The application builder</h2>
+      <p>Everything is wired once in <code class="inline">src/app.rs</code>:</p>
+      <div class="codeblock"><span class="file-label">src/app.rs</span><pre><code>use laravel::foundation::ApplicationBuilder;
+use laravel::{Application, inertia, model};
+
+laravel::db::migrations!(fn migrations = "database/migrations");
+
+pub fn configure() -&gt; ApplicationBuilder {
+    Application::configure()
+        .with_migrations(migrations())
+        .with_schema(laravel::db::schema!("database/schema"))
+        .with_auth(|auth, _| {
+            auth.session::&lt;model::Users&lt;User&gt;&gt;();
+        })
+        .with_routing(|routing, _| {
+            routing
+                .web(routes::web::routes)
+                .api(routes::api::routes)
+                .channels(routes::channels::routes)
+                .health("/up");
+        })
+        .with_middleware(|middleware, _| {
+            middleware.web(|web| {
+                web.append(inertia::middleware(HandleInertiaRequests))
+                    .append(example_middleware);
+            });
+        })
+}</code></pre></div>
+      <p>Migrations and schema are <strong>compiled into the binary</strong> by the macros — the deploy server doesn't need the migration folders at runtime (Chapter 12 uses this).</p>
+
+      <div class="callout exercise"><span class="c-title">Try it</span><p>Open <code class="inline">src/routes/web.rs</code> and trace <code class="inline">GET /</code> → <code class="inline">shop::index</code> → <code class="inline">resources/js/pages/Shop/Index.tsx</code>. Find where <code class="inline">cart_count</code> becomes a shared prop (<code class="inline">HandleInertiaRequests</code>).</p></div>
+
+      <h2>Key takeaways</h2>
+      <ul>
+        <li>Routes → handlers → Inertia pages. One flow for every screen.</li>
+        <li>Models own their factory and policy; support modules own shared rules.</li>
+        <li><code class="inline">app.rs</code> is the single wiring point — auth, routing, middleware.</li>
+      </ul>
+
+      <div class="pager">
+        <a href="ch1-setup.html"><span class="dir">← Back</span><span class="t">01 · Setup &amp; First Server</span></a>
+        <a class="next" href="ch3-database.html"><span class="dir">Next →</span><span class="t">03 · Database, Models &amp; Seeders</span></a>
+      </div>
+      <div class="footer">Zero → Hero Tutorial · <a href="https://github.com/sudu-mahaththaya/lavarel_rust_store" target="_blank" rel="noopener">KDX Store source on GitHub</a></div>
+    </div>
+  </div>
+</div>
+<script src="script.js"></script>
+</body>
+</html>

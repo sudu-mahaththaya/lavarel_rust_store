@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ch 5 · Routes, Handlers &amp; the Shop — Zero to Hero</title>
+<link rel="preconnect" href="https://fonts.bunny.net">
+<link href="https://fonts.bunny.net/css?family=instrument-sans:400,600,700,800" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="progress"></div>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="index.html"><span class="logo">K</span><span class="title">Zero → Hero</span><small>Laravel for Rust Tutorial</small></a>
+    <a class="nav-home" href="index.html">⌂ Course Home</a>
+    <h4>Getting Started</h4>
+    <nav>
+      <a href="ch1-setup.html"><span class="num">01</span>Setup &amp; First Server</a>
+      <a href="ch2-structure.html"><span class="num">02</span>Project Anatomy</a>
+    </nav>
+    <h4>Backend</h4>
+    <nav>
+      <a href="ch3-database.html"><span class="num">03</span>Database, Models &amp; Seeders</a>
+      <a href="ch4-auth.html"><span class="num">04</span>Auth &amp; Customer Accounts</a>
+      <a href="ch5-shop.html" class="active"><span class="num">05</span>Routes, Handlers &amp; the Shop</a>
+    </nav>
+    <h4>Core Features</h4>
+    <nav>
+      <a href="ch6-cart-checkout.html"><span class="num">06</span>Cart, COD &amp; Bank Transfer</a>
+      <a href="ch7-orders.html"><span class="num">07</span>Orders, Receipts &amp; Tracking</a>
+      <a href="ch8-dashboard.html"><span class="num">08</span>Customer Dashboard</a>
+      <a href="ch9-admin.html"><span class="num">09</span>Admin Panel &amp; Offers</a>
+    </nav>
+    <h4>The Craft</h4>
+    <nav>
+      <a href="ch10-uiux.html"><span class="num">10</span>UI / UX &amp; Mobile Design</a>
+      <a href="ch11-testing.html"><span class="num">11</span>Testing Like a Pro</a>
+      <a href="ch12-deploy.html"><span class="num">12</span>Deploy Free &amp; GitHub Pages</a>
+      <a href="cheatsheet.html"><span class="num">★</span>Command Cheat Sheet</a>
+    </nav>
+    <div class="side-foot">Full source code:<br><a href="https://github.com/sudu-mahaththaya/lavarel_rust_store" target="_blank" rel="noopener">github.com/sudu-mahaththaya/lavarel_rust_store</a></div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar"><button id="menuBtn" aria-label="Open menu">☰</button><span class="t-title">Ch 5 · The Shop</span></div>
+    <div class="content">
+      <p class="kicker">Chapter 05 · Backend</p>
+      <h1>Routes, Handlers &amp; the Shop</h1>
+      <p class="lead">Resource-oriented handlers receive typed input and return Inertia pages. The shop index packs search, category, price, stock, offers, sorting and pagination into one lean handler.</p>
+
+      <h2>1. Typed input: query + body structs</h2>
+      <div class="codeblock"><span class="file-label">src/http/handlers/shop.rs (extract)</span><pre><code>#[derive(Deserialize)]
+pub struct ShopQuery {
+    pub search: Option&lt;String&gt;,
+    pub category: Option&lt;u64&gt;,
+    pub sort: Option&lt;String&gt;,
+    pub min_price: Option&lt;Decimal&gt;,
+    pub max_price: Option&lt;Decimal&gt;,
+    pub in_stock: Option&lt;bool&gt;,
+    pub on_sale: Option&lt;bool&gt;,   // admin-flagged offers only (Ch. 9)
+}</code></pre></div>
+      <p>Handlers opt into validation with extractors: <code class="inline">Query&lt;T&gt;</code> for the query string, <code class="inline">Valid&lt;T&gt;</code> for form bodies (invalid input never reaches your code — errors go back to the form). This is the framework's biggest quality-of-life win: <em>parse, don't validate by hand</em>.</p>
+
+      <h2>2. The index handler, step by step</h2>
+      <div class="codeblock"><span class="file-label">src/http/handlers/shop.rs (shape)</span><pre><code>pub async fn index(query: Query&lt;ShopQuery&gt;) -&gt; laravel::Result&lt;Response&gt; {
+    let filters = query.into_inner();
+
+    let mut products = Product::query()
+        .filter(Product::is_active.eq(true))
+        .with(Product::category);
+    if let Some(q) = &amp;filters.search {
+        products = products.filter(Product::name.like(format!("%{q}%")));
+    }
+    if filters.in_stock == Some(true) {
+        products = products.filter(Product::stock.gt(0));
+    }
+    if filters.on_sale == Some(true) {
+        products = products.filter(Product::is_offer.eq(true));
+    }
+    // ... price range, category, sort ...
+
+    let page = products.paginate(24).await?;
+    let deals = /* admin-flagged offers, biggest % off first */;
+    let featured = /* is_featured products */;
+
+    inertia("Shop/Index", json!({
+        "products": page,
+        "deals": deals,
+        "featured": featured,
+        "categories": categories,
+        "filters": filters,
+    }))
+}</code></pre></div>
+      <p>Two details worth stealing: <strong>deals are computed from the admin's <code class="inline">is_offer</code> flag</strong> (never auto-derived from discounts — Chapter 9), and <strong>rating summaries are computed server-side</strong> in bulk (one query per page of products, not N+1).</p>
+
+      <h2>3. Route parameters and 404s</h2>
+      <div class="codeblock"><span class="file-label">src/routes/web.rs + handler</span><pre><code>route.get("/", shop::index);
+route.get("/products/{slug}", shop::show);
+route.get("/search", shop::suggestions);   // JSON autocomplete
+
+pub async fn show(slug: Path&lt;String&gt;) -&gt; laravel::Result&lt;Response&gt; {
+    let product = Product::query()
+        .filter(Product::slug.eq(slug.0) &amp; Product::is_active.eq(true))
+        .with(Product::category)
+        .first_or_fail().await?;            // 404 when missing — no manual check
+    inertia("Shop/Show", json!({ "product": product, /* ... */ }))
+}</code></pre></div>
+
+      <h2>4. The React side</h2>
+      <p>Pages live in <code class="inline">resources/js/pages/Shop/</code>. <code class="inline">Index.tsx</code> renders: hero, trust strip (COD / bank transfer / islandwide / free-over-5k), category pills, offers rail, featured rail, sticky filter bar, product grid, pagination. Product cards are a shared component:</p>
+      <div class="codeblock"><span class="file-label">resources/js/components/ProductCard.tsx (shape)</span><pre><code>export default function ProductCard({ product, rating, inWishlist, isLoggedIn }: Props) {
+    return (
+        &lt;article className="card-lift ..."&gt;
+            &lt;Link href={`/products/${product.slug}`}&gt;
+                &lt;img src={product.image_url} alt={product.name} loading="lazy" /&gt;
+            &lt;/Link&gt;
+            {/* discount + featured badges, wishlist heart, hover add-to-cart */}
+            &lt;div&gt;
+                &lt;span&gt;{product.category?.name}&lt;/span&gt;
+                &lt;Link href={`/products/${product.slug}`}&gt;{product.name}&lt;/Link&gt;
+                &lt;Stars average={rating?.average} count={rating?.count} /&gt;
+                &lt;span&gt;{formatLKR(product.price)}&lt;/span&gt;
+                &lt;button onClick={addToCart}&gt;+ Add&lt;/button&gt;
+            &lt;/div&gt;
+        &lt;/article&gt;
+    );
+}</code></pre></div>
+      <p>Search suggestions are a tiny JSON endpoint (<code class="inline">GET /search</code> returns <code class="inline">[{id,name,slug,price,image_url}]</code>) consumed by the header with debounced fetches — the one place the app talks JSON instead of Inertia.</p>
+
+      <div class="callout exercise"><span class="c-title">Try it</span><p>1) Visit <code class="inline">/?category=1&amp;sort=price_asc&amp;in_stock=true</code> and watch the URL drive the grid. 2) Type in the header search and see suggestions. 3) Read <code class="inline">tests/shop_phase3.rs</code> — every filter above has a test.</p></div>
+
+      <h2>Key takeaways</h2>
+      <ul>
+        <li>Typed extractors (<code class="inline">Query</code>, <code class="inline">Valid</code>, <code class="inline">Path</code>) make handlers declarative and safe.</li>
+        <li>One handler can power a rich listing page: filters + rails + pagination as separate props.</li>
+        <li>Frontend types mirror Rust structs — rename a field and TypeScript complains.</li>
+      </ul>
+
+      <div class="pager">
+        <a href="ch4-auth.html"><span class="dir">← Back</span><span class="t">04 · Auth &amp; Customer Accounts</span></a>
+        <a class="next" href="ch6-cart-checkout.html"><span class="dir">Next →</span><span class="t">06 · Cart, COD &amp; Bank Transfer</span></a>
+      </div>
+      <div class="footer">Zero → Hero Tutorial · <a href="https://github.com/sudu-mahaththaya/lavarel_rust_store" target="_blank" rel="noopener">KDX Store source on GitHub</a></div>
+    </div>
+  </div>
+</div>
+<script src="script.js"></script>
+</body>
+</html>

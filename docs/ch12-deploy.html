@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ch 12 · Deploy Free &amp; GitHub Pages — Zero to Hero</title>
+<link rel="preconnect" href="https://fonts.bunny.net">
+<link href="https://fonts.bunny.net/css?family=instrument-sans:400,600,700,800" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="progress"></div>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="index.html"><span class="logo">K</span><span class="title">Zero → Hero</span><small>Laravel for Rust Tutorial</small></a>
+    <a class="nav-home" href="index.html">⌂ Course Home</a>
+    <h4>Getting Started</h4>
+    <nav>
+      <a href="ch1-setup.html"><span class="num">01</span>Setup &amp; First Server</a>
+      <a href="ch2-structure.html"><span class="num">02</span>Project Anatomy</a>
+    </nav>
+    <h4>Backend</h4>
+    <nav>
+      <a href="ch3-database.html"><span class="num">03</span>Database, Models &amp; Seeders</a>
+      <a href="ch4-auth.html"><span class="num">04</span>Auth &amp; Customer Accounts</a>
+      <a href="ch5-shop.html"><span class="num">05</span>Routes, Handlers &amp; the Shop</a>
+    </nav>
+    <h4>Core Features</h4>
+    <nav>
+      <a href="ch6-cart-checkout.html"><span class="num">06</span>Cart, COD &amp; Bank Transfer</a>
+      <a href="ch7-orders.html"><span class="num">07</span>Orders, Receipts &amp; Tracking</a>
+      <a href="ch8-dashboard.html"><span class="num">08</span>Customer Dashboard</a>
+      <a href="ch9-admin.html"><span class="num">09</span>Admin Panel &amp; Offers</a>
+    </nav>
+    <h4>The Craft</h4>
+    <nav>
+      <a href="ch10-uiux.html"><span class="num">10</span>UI / UX &amp; Mobile Design</a>
+      <a href="ch11-testing.html"><span class="num">11</span>Testing Like a Pro</a>
+      <a href="ch12-deploy.html" class="active"><span class="num">12</span>Deploy Free &amp; GitHub Pages</a>
+      <a href="cheatsheet.html"><span class="num">★</span>Command Cheat Sheet</a>
+    </nav>
+    <div class="side-foot">Full source code:<br><a href="https://github.com/sudu-mahaththaya/lavarel_rust_store" target="_blank" rel="noopener">github.com/sudu-mahaththaya/lavarel_rust_store</a></div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar"><button id="menuBtn" aria-label="Open menu">☰</button><span class="t-title">Ch 12 · Deploy</span></div>
+    <div class="content">
+      <p class="kicker">Chapter 12 · The Craft</p>
+      <h1>Deploy Free: Docker, Render &amp; GitHub Pages</h1>
+      <p class="lead">The app compiles to one binary plus static assets, so it deploys anywhere Docker runs. This chapter ships it to Render's free tier — and this very tutorial site to GitHub Pages.</p>
+
+      <h2>1. What the server actually needs</h2>
+      <p>Per the framework deployment guide: a <strong>release binary</strong> with migrations compiled in, plus three folders beside it — <code class="inline">public/</code> (built assets), <code class="inline">resources/views/</code>, and a writable <code class="inline">storage/</code>. The server listens on <code class="inline">127.0.0.1:8000</code> by default; in containers set <code class="inline">SERVER_HOST=0.0.0.0</code> and <code class="inline">SERVER_PORT</code> (hosts inject <code class="inline">$PORT</code> — the entrypoint translates it).</p>
+
+      <h2>2. The Dockerfile (multi-stage)</h2>
+      <div class="codeblock"><span class="file-label">Dockerfile</span><pre><code>FROM node:22-bookworm-slim AS assets
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci
+COPY . .
+RUN npm run build
+
+FROM rust:1-bookworm AS build
+WORKDIR /app
+COPY Cargo.toml Cargo.lock ./
+COPY src ./src
+COPY database ./database
+COPY resources/views ./resources/views
+RUN cargo build --release
+
+FROM debian:bookworm-slim AS runtime
+RUN apt-get update &amp;&amp; apt-get install -y --no-install-recommends \
+    ca-certificates curl &amp;&amp; rm -rf /var/lib/apt/lists/*
+WORKDIR /app
+COPY --from=build /app/target/release/kdx_store ./kdx_store
+COPY --from=assets /app/public ./public
+COPY resources/views ./resources/views
+COPY entrypoint.sh ./entrypoint.sh
+RUN chmod +x ./entrypoint.sh \
+    &amp;&amp; mkdir -p storage/app/receipts storage/app/private storage/logs
+ENTRYPOINT ["./entrypoint.sh"]</code></pre></div>
+      <div class="codeblock"><span class="file-label">entrypoint.sh</span><pre><code>#!/bin/sh
+set -e
+export SERVER_HOST=0.0.0.0
+export SERVER_PORT="${PORT:-8000}"
+
+# First boot on an empty database: migrate and seed.
+# Later boots: migrate only.
+if [ ! -f storage/app/database.sqlite ]; then
+    ./kdx_store migrate:fresh --seed --force
+else
+    ./kdx_store migrate --force
+fi
+exec ./kdx_store</code></pre></div>
+      <p>Note <code class="inline">migrate --force</code>: in production the migration command asks for confirmation interactively — deploy scripts must pass <code class="inline">--force</code>.</p>
+
+      <h2>3. Render free tier via Blueprint</h2>
+      <div class="codeblock"><span class="file-label">render.yaml</span><pre><code>services:
+  - type: web
+    name: kdx-store
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /up
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: APP_KEY          # secret: paste when prompted, never commit
+        sync: false
+      - key: APP_URL          # must match the public URL exactly
+        value: https://kdx-store.onrender.com
+      - key: DATABASE_URL
+        value: sqlite://storage/app/database.sqlite?mode=rwc
+      - key: SESSION_DRIVER
+        value: database
+      - key: CACHE_STORE
+        value: database
+      - key: QUEUE_CONNECTION
+        value: sync</code></pre></div>
+      <ol>
+        <li>Sign up at render.com with GitHub (free plan, no card).</li>
+        <li><strong>New + → Blueprint</strong> → connect this repo → Apply.</li>
+        <li>Paste secrets when prompted: <code class="inline">APP_KEY</code> (generate with <code class="inline">key:generate --show</code>), real <code class="inline">SHOP_PHONE</code>/<code class="inline">BANK_*</code> values.</li>
+        <li>Wait for the first build (several minutes), then open the <code class="inline">.onrender.com</code> URL and change the seeded admin password.</li>
+      </ol>
+      <div class="callout warn"><span class="c-title">⚠ Free-plan realities</span><p>Services sleep after ~15 min idle (first visit then takes ~1 min). Free filesystems are <strong>ephemeral</strong> — the SQLite DB resets on restart/redeploy and re-seeds. Perfect for demos; for real trading use Postgres or a persistent disk. Also: <code class="inline">APP_DEBUG=false</code> always in production, and <code class="inline">APP_URL</code> must match the host exactly or every page returns 400.</p></div>
+
+      <h2>4. This tutorial on GitHub Pages</h2>
+      <p>Static docs need no build step. Put HTML/CSS/JS in <code class="inline">docs/</code>, push, and enable Pages from the <code class="inline">main</code> branch <code class="inline">/docs</code> folder:</p>
+      <div class="codeblock"><span class="file-label">terminal (gh CLI)</span><pre><code>git add docs
+git commit -m "Add tutorial website (GitHub Pages)"
+git push origin main
+
+gh api -X POST repos/{owner}/{repo}/pages \
+  -f target_branch=main -f target_path=/docs
+# → https://{owner}.github.io/{repo}/</code></pre></div>
+      <p>Every push to <code class="inline">main</code> republishes the site automatically. Edit a chapter = edit one HTML file in <code class="inline">docs/</code>.</p>
+
+      <h2>5. Production env checklist</h2>
+      <div class="table-wrap"><table>
+        <tr><th>Variable</th><th>Production value</th></tr>
+        <tr><td><code>APP_ENV</code> / <code>APP_DEBUG</code></td><td><code>production</code> / <code>false</code></td></tr>
+        <tr><td><code>APP_KEY</code></td><td>fresh <code>base64:…</code>, unique per environment</td></tr>
+        <tr><td><code>APP_URL</code></td><td>public HTTPS URL, exact match</td></tr>
+        <tr><td><code>DATABASE_URL</code></td><td>SQLite path (demo) or Postgres URL (real)</td></tr>
+        <tr><td><code>SHOP_*</code>, <code>BANK_*</code></td><td>real business details</td></tr>
+        <tr><td><code>SERVER_HOST/PORT</code></td><td>handled by entrypoint from <code>$PORT</code></td></tr>
+      </tr></table></div>
+
+      <div class="callout exercise"><span class="c-title">Try it</span><p>1) Deploy to Render free and open your URL. 2) Change the admin password, add a product with features + offer flag, place a COD test order end-to-end. 3) Enable GitHub Pages for <code class="inline">/docs</code> and share the tutorial link.</p></div>
+
+      <h2>Key takeaways</h2>
+      <ul>
+        <li>One binary + assets + writable storage = the whole deployment.</li>
+        <li>Entrypoint pattern: migrate (and seed-if-empty) → exec server; translate <code class="inline">$PORT</code>.</li>
+        <li>Free hosting is for demos; know the spin-down/ephemeral limits before trading.</li>
+      </ul>
+
+      <div class="pager">
+        <a href="ch11-testing.html"><span class="dir">← Back</span><span class="t">11 · Testing Like a Pro</span></a>
+        <a class="next" href="cheatsheet.html"><span class="dir">Next →</span><span class="t">★ · Command Cheat Sheet</span></a>
+      </div>
+      <div class="footer">Zero → Hero Tutorial · <a href="https://github.com/sudu-mahaththaya/lavarel_rust_store" target="_blank" rel="noopener">KDX Store source on GitHub</a></div>
+    </div>
+  </div>
+</div>
+<script src="script.js"></script>
+</body>
+</html>

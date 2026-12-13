@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ch 7 · Orders, Receipts &amp; Tracking — Zero to Hero</title>
+<link rel="preconnect" href="https://fonts.bunny.net">
+<link href="https://fonts.bunny.net/css?family=instrument-sans:400,600,700,800" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="progress"></div>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="index.html"><span class="logo">K</span><span class="title">Zero → Hero</span><small>Laravel for Rust Tutorial</small></a>
+    <a class="nav-home" href="index.html">⌂ Course Home</a>
+    <h4>Getting Started</h4>
+    <nav>
+      <a href="ch1-setup.html"><span class="num">01</span>Setup &amp; First Server</a>
+      <a href="ch2-structure.html"><span class="num">02</span>Project Anatomy</a>
+    </nav>
+    <h4>Backend</h4>
+    <nav>
+      <a href="ch3-database.html"><span class="num">03</span>Database, Models &amp; Seeders</a>
+      <a href="ch4-auth.html"><span class="num">04</span>Auth &amp; Customer Accounts</a>
+      <a href="ch5-shop.html"><span class="num">05</span>Routes, Handlers &amp; the Shop</a>
+    </nav>
+    <h4>Core Features</h4>
+    <nav>
+      <a href="ch6-cart-checkout.html"><span class="num">06</span>Cart, COD &amp; Bank Transfer</a>
+      <a href="ch7-orders.html" class="active"><span class="num">07</span>Orders, Receipts &amp; Tracking</a>
+      <a href="ch8-dashboard.html"><span class="num">08</span>Customer Dashboard</a>
+      <a href="ch9-admin.html"><span class="num">09</span>Admin Panel &amp; Offers</a>
+    </nav>
+    <h4>The Craft</h4>
+    <nav>
+      <a href="ch10-uiux.html"><span class="num">10</span>UI / UX &amp; Mobile Design</a>
+      <a href="ch11-testing.html"><span class="num">11</span>Testing Like a Pro</a>
+      <a href="ch12-deploy.html"><span class="num">12</span>Deploy Free &amp; GitHub Pages</a>
+      <a href="cheatsheet.html"><span class="num">★</span>Command Cheat Sheet</a>
+    </nav>
+    <div class="side-foot">Full source code:<br><a href="https://github.com/sudu-mahaththaya/lavarel_rust_store" target="_blank" rel="noopener">github.com/sudu-mahaththaya/lavarel_rust_store</a></div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar"><button id="menuBtn" aria-label="Open menu">☰</button><span class="t-title">Ch 7 · Orders</span></div>
+    <div class="content">
+      <p class="kicker">Chapter 07 · Core Features</p>
+      <h1>Orders, Receipts &amp; Tracking</h1>
+      <p class="lead">What happens after "Place Order": a trackable order page for guests and customers, private bank-receipt uploads that only admins can view, and printable invoices.</p>
+
+      <h2>1. Guest access without accounts</h2>
+      <p>Every order gets: a human <code class="inline">order_number</code> (for phone support and parcels), the buyer's phone, and a random <code class="inline">access_token</code> marked <code class="inline">#[serde(skip)]</code> so it never leaks into JSON. Guests open <code class="inline">/orders/{order_number}?token=…</code>; anyone can use <strong>Track Order</strong> with order number + phone:</p>
+      <div class="codeblock"><span class="file-label">src/routes/web.rs</span><pre><code>route.get("/track", orders::track);
+route.post("/track", orders::lookup);
+route.get("/orders/{order_number}", orders::show);
+route.get("/orders/{order_number}/invoice", orders::invoice);
+route.post("/orders/{order_number}/reorder", orders::reorder);
+route.post("/orders/{order_number}/receipt", payment_receipts::store);</code></pre></div>
+      <p>Lookup matches number <em>and</em> normalised phone together — guessing a number alone reveals nothing.</p>
+
+      <h2>2. Receipt uploads: private by default</h2>
+      <p>Bank-transfer customers upload a receipt image/PDF at checkout or later from the order page. Two rules make this safe:</p>
+      <ul>
+        <li><strong>Private disk.</strong> Files land on the local disk under <code class="inline">receipts/</code> — never in <code class="inline">public/</code>, never web-accessible by guessing a URL.</li>
+        <li><strong>Admin-only viewing.</strong> The single download route <code class="inline">GET /admin/orders/{order}/receipt</code> sits behind auth + the admin check. Everyone else gets 403/404.</li>
+      </ul>
+      <div class="codeblock"><span class="file-label">upload validation (shape)</span><pre><code>#[validate(image, max_kilobytes(4096))]
+pub receipt: Option&lt;UploadedFile&gt;,
+// stored with a random name; the original filename is never trusted</code></pre></div>
+
+      <h2>3. Status lifecycle</h2>
+      <div class="table-wrap"><table>
+        <tr><th>Payment</th><th>Path</th></tr>
+        <tr><td>COD</td><td><code>cod_pending</code> → confirmed → <code>dispatched</code> → <code>delivered</code> (cash collected by courier)</td></tr>
+        <tr><td>Bank transfer</td><td><code>awaiting_receipt</code> → <code>receipt_uploaded</code> → admin verifies → <code>paid</code> → dispatched… (or <code>receipt_rejected</code> with a note to re-upload)</td></tr>
+      </tr></table></div>
+      <p>Every admin status change writes a <code class="inline">Notification</code> row for the customer (Chapter 8) — "your order is on the way" appears in their dashboard without any email infrastructure.</p>
+
+      <h2>4. Invoice &amp; reorder</h2>
+      <p><code class="inline">/orders/{n}/invoice</code> renders a print-friendly invoice (snapshot prices from <code class="inline">order_items</code>, so later price edits never rewrite history). <strong>Reorder</strong> copies the order's items back into the session cart — one click for repeat purchases.</p>
+
+      <div class="callout tip"><span class="c-title">Snapshot, don't reference</span><p><code class="inline">order_items</code> store the name/price <em>at purchase time</em>. Orders are history; if you join back to live products for display, a price change silently rewrites past invoices.</p></div>
+
+      <div class="callout exercise"><span class="c-title">Try it</span><p>1) Place a bank-transfer order, upload a receipt from the order page. 2) As a guest, try the receipt URL directly (must fail), then as admin (must work). 3) Track the order with number + phone; try a wrong phone.</p></div>
+
+      <h2>Key takeaways</h2>
+      <ul>
+        <li>Guests get access via unguessable token or number+phone — no forced accounts.</li>
+        <li>Sensitive uploads: private disk + admin-only download route, always.</li>
+        <li>Snapshot line-item data on orders; notify on every status change.</li>
+      </ul>
+
+      <div class="pager">
+        <a href="ch6-cart-checkout.html"><span class="dir">← Back</span><span class="t">06 · Cart, COD &amp; Bank Transfer</span></a>
+        <a class="next" href="ch8-dashboard.html"><span class="dir">Next →</span><span class="t">08 · Customer Dashboard</span></a>
+      </div>
+      <div class="footer">Zero → Hero Tutorial · <a href="https://github.com/sudu-mahaththaya/lavarel_rust_store" target="_blank" rel="noopener">KDX Store source on GitHub</a></div>
+    </div>
+  </div>
+</div>
+<script src="script.js"></script>
+</body>
+</html>

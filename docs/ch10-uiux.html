@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ch 10 · UI / UX &amp; Mobile Design — Zero to Hero</title>
+<link rel="preconnect" href="https://fonts.bunny.net">
+<link href="https://fonts.bunny.net/css?family=instrument-sans:400,600,700,800" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="progress"></div>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="index.html"><span class="logo">K</span><span class="title">Zero → Hero</span><small>Laravel for Rust Tutorial</small></a>
+    <a class="nav-home" href="index.html">⌂ Course Home</a>
+    <h4>Getting Started</h4>
+    <nav>
+      <a href="ch1-setup.html"><span class="num">01</span>Setup &amp; First Server</a>
+      <a href="ch2-structure.html"><span class="num">02</span>Project Anatomy</a>
+    </nav>
+    <h4>Backend</h4>
+    <nav>
+      <a href="ch3-database.html"><span class="num">03</span>Database, Models &amp; Seeders</a>
+      <a href="ch4-auth.html"><span class="num">04</span>Auth &amp; Customer Accounts</a>
+      <a href="ch5-shop.html"><span class="num">05</span>Routes, Handlers &amp; the Shop</a>
+    </nav>
+    <h4>Core Features</h4>
+    <nav>
+      <a href="ch6-cart-checkout.html"><span class="num">06</span>Cart, COD &amp; Bank Transfer</a>
+      <a href="ch7-orders.html"><span class="num">07</span>Orders, Receipts &amp; Tracking</a>
+      <a href="ch8-dashboard.html"><span class="num">08</span>Customer Dashboard</a>
+      <a href="ch9-admin.html"><span class="num">09</span>Admin Panel &amp; Offers</a>
+    </nav>
+    <h4>The Craft</h4>
+    <nav>
+      <a href="ch10-uiux.html" class="active"><span class="num">10</span>UI / UX &amp; Mobile Design</a>
+      <a href="ch11-testing.html"><span class="num">11</span>Testing Like a Pro</a>
+      <a href="ch12-deploy.html"><span class="num">12</span>Deploy Free &amp; GitHub Pages</a>
+      <a href="cheatsheet.html"><span class="num">★</span>Command Cheat Sheet</a>
+    </nav>
+    <div class="side-foot">Full source code:<br><a href="https://github.com/sudu-mahaththaya/lavarel_rust_store" target="_blank" rel="noopener">github.com/sudu-mahaththaya/lavarel_rust_store</a></div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar"><button id="menuBtn" aria-label="Open menu">☰</button><span class="t-title">Ch 10 · UI / UX</span></div>
+    <div class="content">
+      <p class="kicker">Chapter 10 · The Craft</p>
+      <h1>UI / UX &amp; Mobile Design</h1>
+      <p class="lead">Most Sri Lankan shoppers are on phones, and COD buyers are (rightly) suspicious of new online stores. The design therefore optimises for two things: thumb-friendly mobile, and trust signals at the exact moment of decision.</p>
+
+      <h2>1. A theme as design tokens</h2>
+      <p>Tailwind v4 theme tokens in <code class="inline">resources/css/app.css</code> define the palette once — deep indigo <code class="inline">brand-*</code> + orange <code class="inline">accent-*</code> (replacing an earlier green). Every component uses semantic tokens, so a rebrand is a token change, not a find-and-replace:</p>
+      <div class="codeblock"><span class="file-label">resources/css/app.css (extract)</span><pre><code>@theme {
+    --color-brand-950: #17133d;
+    --color-brand-700: #4338ca;
+    --color-brand-600: #4f46e5;
+    --color-brand-50:  #eef2ff;
+    --color-accent-500: #f97316;
+    --font-sans: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+}</code></pre></div>
+
+      <h2>2. Positioning: online-only, no fake proof</h2>
+      <ul>
+        <li>The store presents as <strong>online-only</strong> — no showroom, no street address in chrome. Support = phone/WhatsApp/email + hours, from env config (<code class="inline">SHOP_PHONE</code>, <code class="inline">SHOP_EMAIL</code>, <code class="inline">SHOP_HOURS</code>) shared via <code class="inline">HandleInertiaRequests</code>.</li>
+        <li><strong>No testimonials section.</strong> Invented customer quotes destroy trust with COD shoppers. Trust comes from working systems instead: COD itself, phone confirmation, order tracking, private receipt verification, written policies (<code class="inline">/policies</code>).</li>
+        <li>Business details live in config (<code class="inline">src/config/store.rs</code>), so the real phone/bank values are a deploy-time env change.</li>
+      </ul>
+
+      <h2>3. Mobile patterns that convert</h2>
+      <div class="table-wrap"><table>
+        <tr><th>Pattern</th><th>Implementation</th><th>Why</th></tr>
+        <tr><td>Bottom nav</td><td>Fixed <code>nav</code> in AppLayout (Home, Offers, Cart, Account…), <code>md:hidden</code></td><td>One-thumb reach; the research-backed standard</td></tr>
+        <tr><td>Sticky buy bar</td><td>Product page: price + Add to Cart + Buy Now pinned above the bottom nav; tapping <em>adds</em>, never just scrolls</td><td>Sticky CTAs lift mobile conversion (~7% in published tests) only when they do the action</td></tr>
+        <tr><td>44px targets</td><td><code>min-h-11</code> on Add buttons, wishlist heart, sticky-bar buttons</td><td>Apple/Google HIG minimum tap size</td></tr>
+        <tr><td>2-column grids</td><td><code>grid-cols-2</code> product grids on phones, compact card padding</td><td>No endless single-column scrolling</td></tr>
+        <tr><td>Sticky filter bar</td><td>Offset below the taller mobile header (logo + search row)</td><td>Filters stay reachable while browsing</td></tr>
+        <tr><td>Lazy images</td><td><code>loading="lazy"</code> on card images</td><td>Fast on 3G/4G — critical in emerging markets</td></tr>
+      </tr></table></div>
+
+      <h2>4. Trust at the decision point</h2>
+      <ul>
+        <li>Product page: COD/bank payment panel, district fee estimator, and linked trust cards — <strong>Track your order</strong> (<code class="inline">/track</code>), <strong>Call to confirm</strong> (<code class="inline">tel:</code> link), <strong>7-day returns policy</strong> (<code class="inline">/policies</code>).</li>
+        <li>Floating <strong>WhatsApp us</strong> button (tap-to-chat via <code class="inline">wa.me</code> built from <code class="inline">SHOP_PHONE</code>) — hidden on product pages where the buy bar already owns the bottom of the screen.</li>
+        <li>Checkout button states the deal plainly: <em>"Place Order — Pay Rs X on Delivery"</em>; reassurance line: cash to courier, no card needed, we call to confirm.</li>
+        <li>Cart shows free-delivery progress ("Add Rs 450 more…") — turning a threshold into motivation.</li>
+      </ul>
+
+      <h2>5. Accessibility baseline</h2>
+      <div class="codeblock"><span class="file-label">resources/css/app.css</span><pre><code>:focus-visible {
+    outline: 3px solid var(--color-brand-600);
+    outline-offset: 2px;
+}
+* { -webkit-tap-highlight-color: transparent; }
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+}</code></pre></div>
+      <p>Plus: <code class="inline">aria-label</code> on icon buttons, real <code class="inline">alt</code> text, semantic headings, and the viewport meta in <code class="inline">resources/views/app.html</code>.</p>
+
+      <div class="callout exercise"><span class="c-title">Try it</span><p>Open the shop on a phone-sized viewport: check the 2-column grid, bottom nav, and that the sticky filter bar never hides under the header. On a product page, scroll — the buy bar must remain usable, and its buttons must actually add to cart.</p></div>
+
+      <h2>Key takeaways</h2>
+      <ul>
+        <li>Design tokens first; components second. Rebrands become one-line changes.</li>
+        <li>Trust is a feature: real contact channels and working tracking beat testimonials.</li>
+        <li>Mobile UX = thumb reach, 44px targets, sticky actions that <em>act</em>.</li>
+      </ul>
+
+      <div class="pager">
+        <a href="ch9-admin.html"><span class="dir">← Back</span><span class="t">09 · Admin Panel &amp; Offers</span></a>
+        <a class="next" href="ch11-testing.html"><span class="dir">Next →</span><span class="t">11 · Testing Like a Pro</span></a>
+      </div>
+      <div class="footer">Zero → Hero Tutorial · <a href="https://github.com/sudu-mahaththaya/lavarel_rust_store" target="_blank" rel="noopener">KDX Store source on GitHub</a></div>
+    </div>
+  </div>
+</div>
+<script src="script.js"></script>
+</body>
+</html>

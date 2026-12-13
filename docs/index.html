@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zero to Hero — Build a Real E-commerce App (Laravel for Rust)</title>
+<meta name="description" content="Master tutorial: build KDX Store, a complete Sri Lankan Cash-on-Delivery e-commerce web app with Laravel for Rust, Inertia, React and TypeScript — from scratch to production, with real code.">
+<link rel="preconnect" href="https://fonts.bunny.net">
+<link href="https://fonts.bunny.net/css?family=instrument-sans:400,600,700,800" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="progress"></div>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="index.html"><span class="logo">K</span><span class="title">Zero → Hero</span><small>Laravel for Rust Tutorial</small></a>
+    <a class="nav-home" href="index.html">⌂ Course Home</a>
+    <h4>Getting Started</h4>
+    <nav>
+      <a href="ch1-setup.html"><span class="num">01</span>Setup &amp; First Server</a>
+      <a href="ch2-structure.html"><span class="num">02</span>Project Anatomy</a>
+    </nav>
+    <h4>Backend</h4>
+    <nav>
+      <a href="ch3-database.html"><span class="num">03</span>Database, Models &amp; Seeders</a>
+      <a href="ch4-auth.html"><span class="num">04</span>Auth &amp; Customer Accounts</a>
+      <a href="ch5-shop.html"><span class="num">05</span>Routes, Handlers &amp; the Shop</a>
+    </nav>
+    <h4>Core Features</h4>
+    <nav>
+      <a href="ch6-cart-checkout.html"><span class="num">06</span>Cart, COD &amp; Bank Transfer</a>
+      <a href="ch7-orders.html"><span class="num">07</span>Orders, Receipts &amp; Tracking</a>
+      <a href="ch8-dashboard.html"><span class="num">08</span>Customer Dashboard</a>
+      <a href="ch9-admin.html"><span class="num">09</span>Admin Panel &amp; Offers</a>
+    </nav>
+    <h4>The Craft</h4>
+    <nav>
+      <a href="ch10-uiux.html"><span class="num">10</span>UI / UX &amp; Mobile Design</a>
+      <a href="ch11-testing.html"><span class="num">11</span>Testing Like a Pro</a>
+      <a href="ch12-deploy.html"><span class="num">12</span>Deploy Free &amp; GitHub Pages</a>
+      <a href="cheatsheet.html"><span class="num">★</span>Command Cheat Sheet</a>
+    </nav>
+    <div class="side-foot">Full source code:<br><a href="https://github.com/sudu-mahaththaya/lavarel_rust_store" target="_blank" rel="noopener">github.com/sudu-mahaththaya/lavarel_rust_store</a></div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar"><button id="menuBtn" aria-label="Open menu">☰</button><span class="t-title">Zero → Hero Tutorial</span></div>
+    <div class="content">
+
+      <div class="hero">
+        <p class="kicker">Master Tutorial · With Real Code</p>
+        <h1>Zero to Hero: Build a Real E-commerce Web App</h1>
+        <p class="lead">Build <strong>KDX Store</strong> — a complete Sri Lankan online store with Cash on Delivery, bank-transfer receipt uploads, customer dashboards and an admin panel — using <strong>Laravel for Rust</strong> on the backend and <strong>Inertia + React + TypeScript</strong> on the frontend.</p>
+        <a class="btn primary" href="ch1-setup.html">Start Chapter 1 →</a>
+        <a class="btn ghost" href="https://github.com/sudu-mahaththaya/lavarel_rust_store" target="_blank" rel="noopener">View the Full Repo</a>
+      </div>
+
+      <h2>What you will build</h2>
+      <p>A production-shaped store, not a toy demo:</p>
+      <ul>
+        <li><strong>Storefront</strong> — searchable/filterable catalogue, product pages with ratings, deals, and reviews</li>
+        <li><strong>Guest-first checkout</strong> — Cash on Delivery by default, or bank transfer with receipt upload</li>
+        <li><strong>Sri Lanka delivery logic</strong> — all 25 districts, zone-based fees, free delivery over Rs 5,000</li>
+        <li><strong>Customer accounts</strong> — dashboard, orders, saved addresses, wishlist, notifications, invoices</li>
+        <li><strong>Admin panel</strong> — products (with features &amp; offers flags), categories, order verification, coupons, customers, review moderation</li>
+        <li><strong>Quality gates</strong> — 25 feature tests, clippy-clean Rust, type-checked TypeScript</li>
+      </ul>
+
+      <h2>How to use this tutorial</h2>
+      <ol>
+        <li>Follow the chapters <strong>in order</strong> — each one builds on the previous. Every code block is real code from the finished repo; compare yours with the GitHub source.</li>
+        <li>Type (or copy) the code yourself and run the app after each chapter. Use the <strong>Try it</strong> boxes to lock in the lesson.</li>
+        <li>Stuck? The complete working project is on GitHub — diff your files against it.</li>
+      </ol>
+
+      <div class="callout tip"><span class="c-title">Who this is for</span><p>Developers who know basic programming and want to build full-stack web apps the professional way: typed backend, typed frontend, migrations, tests, and a real deployment. No PHP required — Laravel for Rust uses familiar Laravel concepts in Rust.</p></div>
+
+      <h2>The Curriculum</h2>
+      <div class="grid">
+        <a class="card" href="ch1-setup.html"><span class="num">Chapter 01</span><h3>Setup &amp; First Server</h3><p>Install Rust + Node, create the app, run migrations, seed, and see your first page.</p></a>
+        <a class="card" href="ch2-structure.html"><span class="num">Chapter 02</span><h3>Project Anatomy</h3><p>Every folder explained: handlers, models, routes, middleware, Inertia pages.</p></a>
+        <a class="card" href="ch3-database.html"><span class="num">Chapter 03</span><h3>Database, Models &amp; Seeders</h3><p>Forward-only migrations, typed models, factories, and a realistic catalogue seeder.</p></a>
+        <a class="card" href="ch4-auth.html"><span class="num">Chapter 04</span><h3>Auth &amp; Customer Accounts</h3><p>Registration, login, sessions, `is_admin`, and route guards with middleware.</p></a>
+        <a class="card" href="ch5-shop.html"><span class="num">Chapter 05</span><h3>Routes, Handlers &amp; the Shop</h3><p>Resource-oriented handlers, validation, search, filters, sorting and pagination.</p></a>
+        <a class="card" href="ch6-cart-checkout.html"><span class="num">Chapter 06</span><h3>Cart, COD &amp; Bank Transfer</h3><p>Session cart, district delivery fees, coupons, and two payment flows.</p></a>
+        <a class="card" href="ch7-orders.html"><span class="num">Chapter 07</span><h3>Orders, Receipts &amp; Tracking</h3><p>Order numbers, private receipt storage, admin verification, guest tracking.</p></a>
+        <a class="card" href="ch8-dashboard.html"><span class="num">Chapter 08</span><h3>Customer Dashboard</h3><p>Addresses, wishlist, reviews, notifications, invoices — the logged-in experience.</p></a>
+        <a class="card" href="ch9-admin.html"><span class="num">Chapter 09</span><h3>Admin Panel &amp; Offers</h3><p>Product CRUD with features, the admin-decided offers flag, moderation tools.</p></a>
+        <a class="card" href="ch10-uiux.html"><span class="num">Chapter 10</span><h3>UI / UX &amp; Mobile Design</h3><p>Brand theme, trust-first COD UX, 44px touch targets, sticky buy bar, accessibility.</p></a>
+        <a class="card" href="ch11-testing.html"><span class="num">Chapter 11</span><h3>Testing Like a Pro</h3><p>HTTP feature tests, factories, session fixtures, and asserting on Inertia props.</p></a>
+        <a class="card" href="ch12-deploy.html"><span class="num">Chapter 12</span><h3>Deploy Free &amp; GitHub Pages</h3><p>Dockerfile, Render free tier, environment variables, and shipping to production.</p></a>
+      </div>
+
+      <h2>Tech stack at a glance</h2>
+      <div class="table-wrap"><table>
+        <tr><th>Layer</th><th>Technology</th><th>Why</th></tr>
+        <tr><td>Backend</td><td>Laravel for Rust 0.3 (`laravel-rust`)</td><td>Familiar Laravel patterns, type-safe Rust, single binary</td></tr>
+        <tr><td>Frontend</td><td>Inertia v3 + React 19 + TypeScript</td><td>No separate API — pages rendered from handlers</td></tr>
+        <tr><td>Styling</td><td>Tailwind CSS v4</td><td>Theme tokens, utility-first, mobile-first</td></tr>
+        <tr><td>Database</td><td>SQLite (dev) / Postgres (prod)</td><td>Zero-setup locally, portable via `DATABASE_URL`</td></tr>
+        <tr><td>Testing</td><td>`cargo test`, tsc, Vite Plus check</td><td>Fast feature tests with in-memory DB</td></tr>
+        <tr><td>Deploy</td><td>Docker → Render free</td><td>One binary + static assets, HTTPS included</td></tr>
+      </table></div>
+
+      <div class="footer">Zero → Hero Tutorial · Built from the open-source <a href="https://github.com/sudu-mahaththaya/lavarel_rust_store" target="_blank" rel="noopener">KDX Store repo</a> · Every snippet is real production code from that project.</div>
+    </div>
+  </div>
+</div>
+<script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Command Cheat Sheet — Zero to Hero</title>
+<link rel="preconnect" href="https://fonts.bunny.net">
+<link href="https://fonts.bunny.net/css?family=instrument-sans:400,600,700,800" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="progress"></div>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="index.html"><span class="logo">K</span><span class="title">Zero → Hero</span><small>Laravel for Rust Tutorial</small></a>
+    <a class="nav-home" href="index.html">⌂ Course Home</a>
+    <h4>Getting Started</h4>
+    <nav>
+      <a href="ch1-setup.html"><span class="num">01</span>Setup &amp; First Server</a>
+      <a href="ch2-structure.html"><span class="num">02</span>Project Anatomy</a>
+    </nav>
+    <h4>Backend</h4>
+    <nav>
+      <a href="ch3-database.html"><span class="num">03</span>Database, Models &amp; Seeders</a>
+      <a href="ch4-auth.html"><span class="num">04</span>Auth &amp; Customer Accounts</a>
+      <a href="ch5-shop.html"><span class="num">05</span>Routes, Handlers &amp; the Shop</a>
+    </nav>
+    <h4>Core Features</h4>
+    <nav>
+      <a href="ch6-cart-checkout.html"><span class="num">06</span>Cart, COD &amp; Bank Transfer</a>
+      <a href="ch7-orders.html"><span class="num">07</span>Orders, Receipts &amp; Tracking</a>
+      <a href="ch8-dashboard.html"><span class="num">08</span>Customer Dashboard</a>
+      <a href="ch9-admin.html"><span class="num">09</span>Admin Panel &amp; Offers</a>
+    </nav>
+    <h4>The Craft</h4>
+    <nav>
+      <a href="ch10-uiux.html"><span class="num">10</span>UI / UX &amp; Mobile Design</a>
+      <a href="ch11-testing.html"><span class="num">11</span>Testing Like a Pro</a>
+      <a href="ch12-deploy.html"><span class="num">12</span>Deploy Free &amp; GitHub Pages</a>
+      <a href="cheatsheet.html" class="active"><span class="num">★</span>Command Cheat Sheet</a>
+    </nav>
+    <div class="side-foot">Full source code:<br><a href="https://github.com/sudu-mahaththaya/lavarel_rust_store" target="_blank" rel="noopener">github.com/sudu-mahaththaya/lavarel_rust_store</a></div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar"><button id="menuBtn" aria-label="Open menu">☰</button><span class="t-title">★ Cheat Sheet</span></div>
+    <div class="content">
+      <p class="kicker">Reference</p>
+      <h1>Command Cheat Sheet</h1>
+      <p class="lead">Everything from the tutorial on one page. Bookmark it.</p>
+
+      <h2>Run &amp; build</h2>
+      <div class="codeblock"><span class="file-label">terminal</span><pre><code>cargo run                          # dev server on :8000
+cargo build --release              # production binary → target/release/
+./target/release/kdx_store         # run production binary
+npm run dev                        # frontend dev server (with watcher)
+npm run build                      # production assets → public/build
+npm run build:ssr                  # + Inertia SSR bundle</code></pre></div>
+
+      <h2>Database</h2>
+      <div class="codeblock"><span class="file-label">terminal</span><pre><code>cargo run -- migrate               # run pending migrations
+cargo run -- migrate:fresh --seed  # wipe + migrate + seed (dev only!)
+cargo run -- migrate --force       # non-interactive (deploy scripts)
+cargo run -- migrate:fresh --seed --force</code></pre></div>
+
+      <h2>Quality gates</h2>
+      <div class="codeblock"><span class="file-label">terminal</span><pre><code>cargo fmt
+cargo clippy --all-targets
+cargo test                         # all feature tests
+cargo test shop_filters            # filter by name substring
+npm run types:check
+npm run check                      # format + lint (vite-plus)
+npm run check:fix                  # auto-fix</code></pre></div>
+
+      <h2>Config &amp; keys</h2>
+      <div class="codeblock"><span class="file-label">terminal</span><pre><code>cargo run -- key:generate --show   # print a fresh APP_KEY
+cargo run -- route:list            # all routes
+SERVER_PORT=8010 cargo run         # custom port
+SERVER_HOST=0.0.0.0 cargo run      # container / LAN binding</code></pre></div>
+
+      <h2>Key env vars</h2>
+      <div class="table-wrap"><table>
+        <tr><th>Variable</th><th>Local</th><th>Production</th></tr>
+        <tr><td><code>APP_ENV</code></td><td><code>local</code></td><td><code>production</code></td></tr>
+        <tr><td><code>APP_DEBUG</code></td><td><code>true</code></td><td><code>false</code></td></tr>
+        <tr><td><code>APP_URL</code></td><td><code>http://localhost:8000</code></td><td>public HTTPS URL (exact)</td></tr>
+        <tr><td><code>DATABASE_URL</code></td><td><code>sqlite://storage/app/database.sqlite?mode=rwc</code></td><td>SQLite path or Postgres</td></tr>
+        <tr><td><code>SESSION_DRIVER</code> / <code>CACHE_STORE</code></td><td colspan="2"><code>database</code></td></tr>
+        <tr><td><code>QUEUE_CONNECTION</code></td><td colspan="2"><code>sync</code> (small apps) or <code>database</code> + worker</td></tr>
+        <tr><td><code>SHOP_PHONE</code> etc.</td><td>placeholders</td><td>real business details</td></tr>
+      </tr></table></div>
+
+      <h2>Seeded accounts (demo)</h2>
+      <div class="table-wrap"><table>
+        <tr><th>Role</th><th>Email</th><th>Password</th></tr>
+        <tr><td>Admin</td><td><code>admin@kdxstore.lk</code></td><td><code>password</code> — change immediately</td></tr>
+        <tr><td>Customer</td><td><code>test@example.com</code></td><td><code>password</code></td></tr>
+        <tr><td>Coupons</td><td colspan="2"><code>WELCOME10</code> (10% off) · <code>LK500</code> (Rs 500 off ≥ Rs 5,000)</td></tr>
+      </tr></table></div>
+
+      <h2>Deploy</h2>
+      <div class="codeblock"><span class="file-label">terminal</span><pre><code>docker build -t kdx-store .                       # build image
+docker run -p 8000:8000 -e APP_KEY=base64:... kdx-store
+
+# GitHub Pages for a /docs static site:
+gh api -X POST repos/{owner}/{repo}/pages \
+  -f target_branch=main -f target_path=/docs</code></pre></div>
+
+      <div class="pager">
+        <a href="ch12-deploy.html"><span class="dir">← Back</span><span class="t">12 · Deploy Free &amp; GitHub Pages</span></a>
+        <a class="next" href="index.html"><span class="dir">Finish →</span><span class="t">Course Home</span></a>
+      </div>
+      <div class="footer">Zero → Hero Tutorial · <a href="https://github.com/sudu-mahaththaya/lavarel_rust_store" target="_blank" rel="noopener">KDX Store source on GitHub</a></div>
+    </div>
+  </div>
+</div>
+<script src="script.js"></script>
+</body>
+</html>
