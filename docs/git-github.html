@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Git &amp; GitHub Time Machine — Zero to Hero</title>
+<link rel="preconnect" href="https://fonts.bunny.net">
+<link href="https://fonts.bunny.net/css?family=instrument-sans:400,600,700,800" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="progress"></div>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="index.html"><span class="logo">K</span><span class="title">Zero → Hero</span><small>Laravel for Rust Tutorial</small></a>
+    <a class="nav-home" href="index.html">⌂ Course Home</a>
+    <h4>🌱 Beginner Track</h4>
+    <nav>
+      <a href="begin.html"><span class="num">👶</span>Start Here: How Web Apps Work</a>
+      <a href="ch0-steps.html"><span class="num">🐾</span>Your First Computer Steps</a>
+    </nav>
+    <h4>🔧 Skills Builder</h4>
+    <nav>
+      <a href="rust-basics.html"><span class="num">🦀</span>Meet Rust Gently</a>
+      <a href="react-basics.html"><span class="num">🎨</span>Paint Pages: HTML &amp; React</a>
+      <a href="git-github.html" class="active"><span class="num">🕰️</span>Git &amp; GitHub Time Machine</a>
+    </nav>
+    <h4>Getting Started</h4>
+    <nav>
+      <a href="ch1-setup.html"><span class="num">01</span>Setup &amp; First Server</a>
+      <a href="ch2-structure.html"><span class="num">02</span>Project Anatomy</a>
+    </nav>
+    <h4>Backend</h4>
+    <nav>
+      <a href="ch3-database.html"><span class="num">03</span>Database, Models &amp; Seeders</a>
+      <a href="ch4-auth.html"><span class="num">04</span>Auth &amp; Customer Accounts</a>
+      <a href="ch5-shop.html"><span class="num">05</span>Routes, Handlers &amp; the Shop</a>
+    </nav>
+    <h4>Core Features</h4>
+    <nav>
+      <a href="ch6-cart-checkout.html"><span class="num">06</span>Cart, COD &amp; Bank Transfer</a>
+      <a href="ch7-orders.html"><span class="num">07</span>Orders, Receipts &amp; Tracking</a>
+      <a href="ch8-dashboard.html"><span class="num">08</span>Customer Dashboard</a>
+      <a href="ch9-admin.html"><span class="num">09</span>Admin Panel &amp; Offers</a>
+    </nav>
+    <h4>The Craft</h4>
+    <nav>
+      <a href="ch10-uiux.html"><span class="num">10</span>UI / UX &amp; Mobile Design</a>
+      <a href="ch11-testing.html"><span class="num">11</span>Testing Like a Pro</a>
+      <a href="ch12-deploy.html"><span class="num">12</span>Deploy Free &amp; GitHub Pages</a>
+      <a href="stuck-help.html"><span class="num">🆘</span>Stuck? Troubleshooting</a>
+      <a href="mini-projects.html"><span class="num">🏆</span>Your Turn: Mini Projects</a>
+      <a href="cheatsheet.html"><span class="num">★</span>Command Cheat Sheet</a>
+      <a href="glossary.html"><span class="num">Aa</span>Glossary</a>
+    </nav>
+    <div class="side-foot">Full source code:<br><a href="https://github.com/sudu-mahaththaya/lavarel_rust_store" target="_blank" rel="noopener">github.com/sudu-mahaththaya/lavarel_rust_store</a></div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar"><button id="menuBtn" aria-label="Open menu">☰</button><span class="t-title">🕰️ Git &amp; GitHub</span></div>
+    <div class="content">
+      <p class="kicker">Skills Builder · Save &amp; Share Your Work</p>
+      <h1>Git &amp; GitHub: Your Code Time Machine 🕰️</h1>
+      <p class="lead">Made a mistake and lost good code? Git is a diary that saves every version of your project, so you can travel back in time. GitHub is that diary stored safely online, where the whole world can see it.</p>
+
+      <div class="callout kid"><span class="c-title">🧒 The picture to keep</span><p>Imagine every good version of your project is a <strong>photo in an album</strong>, each labelled ("added shoes page", "fixed price bug"). Break something today? Flip back to yesterday's photo. Git makes the album. <strong>GitHub</strong> keeps the album on the internet.</p></div>
+
+      <h2>1. The four magic words</h2>
+      <div class="table-wrap"><table>
+        <tr><th>Word</th><th>Super-simple meaning</th></tr>
+        <tr><td><strong>commit</strong></td><td>"Take a labelled photo of my work right now"</td></tr>
+        <tr><td><strong>push</strong></td><td>"Send my album photos up to GitHub (online)"</td></tr>
+        <tr><td><strong>pull</strong></td><td>"Bring the newest photos down to my computer"</td></tr>
+        <tr><td><strong>clone</strong></td><td>"Copy someone else's whole album to my computer"</td></tr>
+      </tr></table></div>
+
+      <h2>2. Start your own album (in your project folder)</h2>
+      <div class="codeblock"><span class="file-label">terminal — inside your project folder</span><pre><code>git init                      # start watching this folder
+git add .                     # put today's changes in the basket
+git commit -m "My first save" # take the labelled photo</code></pre></div>
+      <p><strong>What should happen:</strong> Git replies with words like <code class="inline">[main (root-commit) abc1234] My first save</code>. That code (<code class="inline">abc1234</code>) is your photo's label. From now on, repeat <code class="inline">git add .</code> + <code class="inline">git commit -m "..."</code> often; small photos, often taken.</p>
+      <p>Check the diary anytime with <code class="inline">git log --oneline</code> (one photo per line) and <code class="inline">git status</code> ("what changed since my last photo?").</p>
+
+      <h2>3. Put the album on GitHub 🌐</h2>
+      <ol>
+        <li>Create a free account at <a href="https://github.com" target="_blank" rel="noopener">github.com</a>.</li>
+        <li>Click <strong>+ → New repository</strong>, give it a name (e.g. <code class="inline">my-shop</code>), click <strong>Create repository</strong>.</li>
+        <li>GitHub shows you a web address like <code class="inline">https://github.com/YOURNAME/my-shop.git</code>. Connect and send your album:</li>
+      </ol>
+      <div class="codeblock"><span class="file-label">terminal</span><pre><code>git remote add origin https://github.com/YOURNAME/my-shop.git
+git push -u origin main</code></pre></div>
+      <p>Refresh GitHub in your browser — your code is online! 🎉 From now on the everyday loop is just: <code class="inline">git add .</code> → <code class="inline">git commit -m "what I changed"</code> → <code class="inline">git push</code>.</p>
+
+      <h2>4. Borrow someone else's album (clone)</h2>
+      <p>This very tutorial's shop lives at <a href="https://github.com/sudu-mahaththaya/lavarel_rust_store" target="_blank" rel="noopener">github.com/sudu-mahaththaya/lavarel_rust_store</a>. Get your own copy:</p>
+      <div class="codeblock"><span class="file-label">terminal</span><pre><code>git clone https://github.com/sudu-mahaththaya/lavarel_rust_store.git
+cd lavarel_rust_store</code></pre></div>
+      <p>You now have every file — perfect for reading along, and for the final step of Chapter 12 (deploying your copy for free).</p>
+
+      <h2>5. Two safety rules 🏆</h2>
+      <ul>
+        <li><strong>Never commit secrets.</strong> Passwords and <code class="inline">.env</code> files stay on your computer only (the <code class="inline">.gitignore</code> file is the "do not photograph this" list).</li>
+        <li><strong>Commit small, commit often.</strong> One labelled photo per small step beats one giant photo you can't undo.</li>
+      </ul>
+      <p>One more superpower for later: a <strong>branch</strong> is a parallel album where you try an idea without touching the main album. When the idea works, you merge it back. You'll meet branches when projects grow — for now, the main album is plenty.</p>
+
+      <div class="callout exercise"><span class="c-title">✏️ Your mission</span><p>1) <code class="inline">git init</code> a folder with your <code class="inline">hello.rs</code> from the Rust page and commit it. 2) Change one line, commit again, run <code class="inline">git log --oneline</code> and see both photos. 3) Create a GitHub repo and <code class="inline">git push</code> — then share the link with a friend. You're officially a developer with published work. 🚀</p></div>
+
+      <div class="pager">
+        <a href="react-basics.html"><span class="dir">← Back</span><span class="t">🎨 Paint Pages: HTML &amp; React</span></a>
+        <a class="next" href="ch1-setup.html"><span class="dir">Next →</span><span class="t">01 · Setup &amp; First Server</span></a>
+      </div>
+      <div class="footer">Zero → Hero Tutorial · <a href="https://github.com/sudu-mahaththaya/lavarel_rust_store" target="_blank" rel="noopener">KDX Store source on GitHub</a></div>
+    </div>
+  </div>
+</div>
+<script src="script.js"></script>
+</body>
+</html>

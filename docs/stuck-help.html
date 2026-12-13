@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stuck? Troubleshooting for Beginners — Zero to Hero</title>
+<link rel="preconnect" href="https://fonts.bunny.net">
+<link href="https://fonts.bunny.net/css?family=instrument-sans:400,600,700,800" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="progress"></div>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="index.html"><span class="logo">K</span><span class="title">Zero → Hero</span><small>Laravel for Rust Tutorial</small></a>
+    <a class="nav-home" href="index.html">⌂ Course Home</a>
+    <h4>🌱 Beginner Track</h4>
+    <nav>
+      <a href="begin.html"><span class="num">👶</span>Start Here: How Web Apps Work</a>
+      <a href="ch0-steps.html"><span class="num">🐾</span>Your First Computer Steps</a>
+    </nav>
+    <h4>🔧 Skills Builder</h4>
+    <nav>
+      <a href="rust-basics.html"><span class="num">🦀</span>Meet Rust Gently</a>
+      <a href="react-basics.html"><span class="num">🎨</span>Paint Pages: HTML &amp; React</a>
+      <a href="git-github.html"><span class="num">🕰️</span>Git &amp; GitHub Time Machine</a>
+    </nav>
+    <h4>Getting Started</h4>
+    <nav>
+      <a href="ch1-setup.html"><span class="num">01</span>Setup &amp; First Server</a>
+      <a href="ch2-structure.html"><span class="num">02</span>Project Anatomy</a>
+    </nav>
+    <h4>Backend</h4>
+    <nav>
+      <a href="ch3-database.html"><span class="num">03</span>Database, Models &amp; Seeders</a>
+      <a href="ch4-auth.html"><span class="num">04</span>Auth &amp; Customer Accounts</a>
+      <a href="ch5-shop.html"><span class="num">05</span>Routes, Handlers &amp; the Shop</a>
+    </nav>
+    <h4>Core Features</h4>
+    <nav>
+      <a href="ch6-cart-checkout.html"><span class="num">06</span>Cart, COD &amp; Bank Transfer</a>
+      <a href="ch7-orders.html"><span class="num">07</span>Orders, Receipts &amp; Tracking</a>
+      <a href="ch8-dashboard.html"><span class="num">08</span>Customer Dashboard</a>
+      <a href="ch9-admin.html"><span class="num">09</span>Admin Panel &amp; Offers</a>
+    </nav>
+    <h4>The Craft</h4>
+    <nav>
+      <a href="ch10-uiux.html"><span class="num">10</span>UI / UX &amp; Mobile Design</a>
+      <a href="ch11-testing.html"><span class="num">11</span>Testing Like a Pro</a>
+      <a href="ch12-deploy.html"><span class="num">12</span>Deploy Free &amp; GitHub Pages</a>
+      <a href="stuck-help.html" class="active"><span class="num">🆘</span>Stuck? Troubleshooting</a>
+      <a href="mini-projects.html"><span class="num">🏆</span>Your Turn: Mini Projects</a>
+      <a href="cheatsheet.html"><span class="num">★</span>Command Cheat Sheet</a>
+      <a href="glossary.html"><span class="num">Aa</span>Glossary</a>
+    </nav>
+    <div class="side-foot">Full source code:<br><a href="https://github.com/sudu-mahaththaya/lavarel_rust_store" target="_blank" rel="noopener">github.com/sudu-mahaththaya/lavarel_rust_store</a></div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar"><button id="menuBtn" aria-label="Open menu">☰</button><span class="t-title">🆘 Stuck? Help Here</span></div>
+    <div class="content">
+      <p class="kicker">The Craft · Never Stay Stuck</p>
+      <h1>Stuck? Troubleshooting Like a Detective 🕵️</h1>
+      <p class="lead">Every programmer gets stuck every single day. The difference between beginners and pros is not that pros never get errors — it's that pros have a routine. Here is yours.</p>
+
+      <div class="callout kid"><span class="c-title">🧒 The golden sentence</span><p>"The computer is not broken and I am not stupid — the computer is telling me exactly what went wrong, in its own language. My job is to translate." That's the whole game.</p></div>
+
+      <h2>The 5-step detective routine 🔍</h2>
+      <ol>
+        <li><strong>Stop and breathe.</strong> Nothing you typed can break your computer. Worst case, you rewrite a line.</li>
+        <li><strong>Read the LAST lines of the error.</strong> Computers write a lot — the important clue is usually near the end, often with a file name and line number like <code class="inline">src/main.rs:12</code>. Go look at that exact line.</li>
+        <li><strong>Say your goal out loud.</strong> "I wanted the price to show." Half the time, saying it shows you the mismatch between goal and code.</li>
+        <li><strong>Shrink the problem.</strong> Comment out (delete temporarily) half your new code. Still broken? The bug is in the other half. Repeat. Detectives split the mystery in two.</li>
+        <li><strong>Compare with the tutorial/repo.</strong> Diff your file against the KDX Store source on GitHub. The difference <em>is</em> the bug, almost always.</li>
+      </ol>
+
+      <h2>Talk to the rubber duck 🦆</h2>
+      <p>Programmers keep a rubber duck on their desk. When stuck, they explain the code to the duck, line by line, out loud: "This box holds the price… then we print it…" So often the mistake reveals itself mid-sentence — the duck says nothing, and that's the point. No duck? A friend, a sibling, or your mirror works identically.</p>
+
+      <h2>The usual suspects (check these first) 🎯</h2>
+      <div class="table-wrap"><table>
+        <tr><th>Symptom</th><th>Likely culprit</th></tr>
+        <tr><td><code>command not found</code></td><td>Typo, or the tool isn't installed / terminal needs reopening after install</td></tr>
+        <tr><td>Page returns 400 / blank page</td><td><code>APP_URL</code> doesn't match the address you opened (Ch. 12), or server didn't restart after code changes</td></tr>
+        <tr><td>"Connection refused" / port busy</td><td>Another server already running on that port — stop it (<code>Ctrl+C</code>) or pick another <code>SERVER_PORT</code></td></tr>
+        <tr><td>Changes don't appear in browser</td><td>Forgot <code>npm run build</code> (or dev server not running), or hard-refresh with <code>Ctrl+Shift+R</code></td></tr>
+        <tr><td>Database errors / missing table</td><td>Migrations not run: <code>cargo run -- migrate</code></td></tr>
+        <tr><td>Red squiggles everywhere in editor</td><td>Often just "toolchain still installing" — run <code>cargo check</code> in the terminal for the truth</td></tr>
+      </tr></table></div>
+
+      <h2>Asking a good question (get answers fast) 💬</h2>
+      <p>When you ask for help — a teacher, friend, forum, or AI assistant — include these four things and you'll get useful answers instead of guesses:</p>
+      <div class="codeblock"><span class="file-label">the magic template</span><pre><code>Goal:      "I want the product price to show on the card."
+Tried:     "I followed Chapter 5 and typed this code: ..."
+Expected:  "The price Rs 4950 should appear."
+Actual:    "Instead the card is blank. Terminal says: error at line .."
+Version:   "Node 22, Rust stable, Windows/Mac/Linux"</code></pre></div>
+      <p>Copy-paste the <strong>exact error text</strong> (select-drag in the terminal) — paraphrased errors can't be searched.</p>
+
+      <h2>Where the answers live 📚</h2>
+      <ul>
+        <li><strong>The repo itself</strong> — <a href="https://github.com/sudu-mahaththaya/lavarel_rust_store" target="_blank" rel="noopener">github.com/sudu-mahaththaya/lavarel_rust_store</a> is the finished, working answer key. Compare your file with it.</li>
+        <li><strong>The framework docs</strong> — inside the installed crate at <code class="inline">~/.cargo/registry/.../laravel-rust-0.3.0/docs/</code> (e.g. <code class="inline">deployment.md</code>, <code class="inline">database.md</code>). Version-matched = trustworthy.</li>
+        <li><strong><code>cargo run -- list</code> / <code>--help</code></strong> — the binary itself explains its commands.</li>
+        <li><strong>Search the exact error</strong> in quotes — someone, somewhere, met your exact bug yesterday.</li>
+      </ul>
+
+      <div class="callout exercise"><span class="c-title">✏️ Drill (2 minutes)</span><p>Deliberately break your <code class="inline">hello.rs</code>: delete a closing brace <code class="inline">}</code>. Compile. Read the last lines of the error and find the clue. Fix it. You just did debugging — the core superpower of every developer. 🦸</p></div>
+
+      <div class="pager">
+        <a href="ch12-deploy.html"><span class="dir">← Back</span><span class="t">12 · Deploy Free &amp; GitHub Pages</span></a>
+        <a class="next" href="mini-projects.html"><span class="dir">Next →</span><span class="t">🏆 Your Turn: Mini Projects</span></a>
+      </div>
+      <div class="footer">Zero → Hero Tutorial · <a href="https://github.com/sudu-mahaththaya/lavarel_rust_store" target="_blank" rel="noopener">KDX Store source on GitHub</a></div>
+    </div>
+  </div>
+</div>
+<script src="script.js"></script>
+</body>
+</html>

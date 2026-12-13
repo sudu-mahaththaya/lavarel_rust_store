@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your Turn: Mini Projects — Zero to Hero</title>
+<link rel="preconnect" href="https://fonts.bunny.net">
+<link href="https://fonts.bunny.net/css?family=instrument-sans:400,600,700,800" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="progress"></div>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="index.html"><span class="logo">K</span><span class="title">Zero → Hero</span><small>Laravel for Rust Tutorial</small></a>
+    <a class="nav-home" href="index.html">⌂ Course Home</a>
+    <h4>🌱 Beginner Track</h4>
+    <nav>
+      <a href="begin.html"><span class="num">👶</span>Start Here: How Web Apps Work</a>
+      <a href="ch0-steps.html"><span class="num">🐾</span>Your First Computer Steps</a>
+    </nav>
+    <h4>🔧 Skills Builder</h4>
+    <nav>
+      <a href="rust-basics.html"><span class="num">🦀</span>Meet Rust Gently</a>
+      <a href="react-basics.html"><span class="num">🎨</span>Paint Pages: HTML &amp; React</a>
+      <a href="git-github.html"><span class="num">🕰️</span>Git &amp; GitHub Time Machine</a>
+    </nav>
+    <h4>Getting Started</h4>
+    <nav>
+      <a href="ch1-setup.html"><span class="num">01</span>Setup &amp; First Server</a>
+      <a href="ch2-structure.html"><span class="num">02</span>Project Anatomy</a>
+    </nav>
+    <h4>Backend</h4>
+    <nav>
+      <a href="ch3-database.html"><span class="num">03</span>Database, Models &amp; Seeders</a>
+      <a href="ch4-auth.html"><span class="num">04</span>Auth &amp; Customer Accounts</a>
+      <a href="ch5-shop.html"><span class="num">05</span>Routes, Handlers &amp; the Shop</a>
+    </nav>
+    <h4>Core Features</h4>
+    <nav>
+      <a href="ch6-cart-checkout.html"><span class="num">06</span>Cart, COD &amp; Bank Transfer</a>
+      <a href="ch7-orders.html"><span class="num">07</span>Orders, Receipts &amp; Tracking</a>
+      <a href="ch8-dashboard.html"><span class="num">08</span>Customer Dashboard</a>
+      <a href="ch9-admin.html"><span class="num">09</span>Admin Panel &amp; Offers</a>
+    </nav>
+    <h4>The Craft</h4>
+    <nav>
+      <a href="ch10-uiux.html"><span class="num">10</span>UI / UX &amp; Mobile Design</a>
+      <a href="ch11-testing.html"><span class="num">11</span>Testing Like a Pro</a>
+      <a href="ch12-deploy.html"><span class="num">12</span>Deploy Free &amp; GitHub Pages</a>
+      <a href="stuck-help.html"><span class="num">🆘</span>Stuck? Troubleshooting</a>
+      <a href="mini-projects.html" class="active"><span class="num">🏆</span>Your Turn: Mini Projects</a>
+      <a href="cheatsheet.html"><span class="num">★</span>Command Cheat Sheet</a>
+      <a href="glossary.html"><span class="num">Aa</span>Glossary</a>
+    </nav>
+    <div class="side-foot">Full source code:<br><a href="https://github.com/sudu-mahaththaya/lavarel_rust_store" target="_blank" rel="noopener">github.com/sudu-mahaththaya/lavarel_rust_store</a></div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar"><button id="menuBtn" aria-label="Open menu">☰</button><span class="t-title">🏆 Mini Projects</span></div>
+    <div class="content">
+      <p class="kicker">The Craft · Build Something That's Yours</p>
+      <h1>Your Turn: Mini Projects 🏆</h1>
+      <p class="lead">Reading makes you a reader. Building makes you a developer. Pick one small project below, finish it ugly-but-working, then make it prettier. Small and finished beats big and never-started — every time.</p>
+
+      <div class="callout kid"><span class="c-title">🧒 The rules of mini projects</span><p>1) <strong>Finish small.</strong> 2) <strong>Show someone</strong> (a finished project you share teaches more than a perfect one you hide). 3) <strong>Commit often</strong> so your time-machine album grows.</p></div>
+
+      <h2>🌟 Project 1 — My First Web Page (HTML + CSS)</h2>
+      <p><strong>Goal:</strong> a single page about you or your favourite thing, openable by double-clicking the file.</p>
+      <ol><li>Start from the <code class="inline">index.html</code> skeleton in <a href="react-basics.html">Paint Pages</a>.</li><li>Add a heading, a photo (<code class="inline">&lt;img src="..."&gt;</code>), 3 facts, a coloured button.</li><li>Push it to GitHub and turn on Pages (Chapter 12, step 4) — now it's a real website with a link!</li></ol>
+      <p><strong>Stretch:</strong> make it look good on a phone (one column, big text).</p>
+
+      <h2>🎮 Project 2 — Number Guessing Game (React state)</h2>
+      <p><strong>Goal:</strong> the computer secretly picks 1–10; you guess with buttons/input; it says "higher/lower" until you win.</p>
+      <ol><li>Remember the secret number + your guess count with <code class="inline">useState</code> (React-basics page).</li><li>Compare on guess: "Too high! ⬆️" / "Too low! ⬇️" / "You win in 4 tries! 🎉"</li><li>Add a Play Again button that resets state.</li></ol>
+      <p><strong>Stretch:</strong> difficulty buttons (1–10, 1–100) and a best-score memory.</p>
+
+      <h2>🧺 Project 3 — My Own Mini Shop (full stack, the KDX way)</h2>
+      <p><strong>Goal:</strong> a tiny shop with 5 products from a database, a cart, and one checkout page. (Payment can stay pretend — "Order placed!".)</p>
+      <ol><li>Follow Chapters 1–6 of this tutorial on your own repo.</li><li>Simplify: skip bank receipts and accounts; keep products, cart, COD-style checkout.</li><li>Seed <em>your</em> products (your town, your hobby — anything).</li></ol>
+      <p><strong>Stretch:</strong> add reviews (Chapter 8) or your own "admin decides offers" flag (Chapter 9).</p>
+
+      <h2>🎨 Project 4 — Portfolio Site (GitHub Pages)</h2>
+      <p><strong>Goal:</strong> a multi-page personal site (Home, About, Projects, Contact) in <code class="inline">docs/</code>, published free.</p>
+      <ol><li>Copy this tutorial's layout idea: sidebar + content + cards (read <code class="inline">docs/style.css</code>).</li><li>One page per section; link them in the sidebar.</li><li>Deploy via GitHub Pages and put the link in your bio everywhere.</li></ol>
+
+      <h2>🧩 Project 5 — Add a Feature to KDX Store (open-source style)</h2>
+      <p><strong>Goal:</strong> extend the real shop: product sizes ("Size: M/L/XL") on the product page, or a "recently viewed" shelf.</p>
+      <ol><li>Plan like Chapter 3: new migration → model field → admin form checkbox/text → shop page display.</li><li>Write one test first (Chapter 11 style), then the feature.</li><li>Commit nicely; you now have a real full-stack feature in your portfolio.</li></ol>
+
+      <h2>Show your work 📣</h2>
+      <ul>
+        <li>Every project on GitHub with a <strong>README</strong>: what it is, a screenshot, how to run it (3 lines).</li>
+        <li>Personal site (Project 4) linking all projects — your public proof you're a developer.</li>
+        <li>Share one project link with a friend today. Teaching someone else is the fastest way to learn.</li>
+      </ul>
+
+      <div class="callout exercise"><span class="c-title">✏️ Pick one. Now.</span><p>Not "someday" — now. The smallest one that excites you. Set a 30-minute timer and build the ugly first version. Finished beats perfect, and momentum beats motivation. 🏆</p></div>
+
+      <div class="pager">
+        <a href="stuck-help.html"><span class="dir">← Back</span><span class="t">🆘 Stuck? Troubleshooting</span></a>
+        <a class="next" href="cheatsheet.html"><span class="dir">Next →</span><span class="t">★ · Command Cheat Sheet</span></a>
+      </div>
+      <div class="footer">Zero → Hero Tutorial · <a href="https://github.com/sudu-mahaththaya/lavarel_rust_store" target="_blank" rel="noopener">KDX Store source on GitHub</a></div>
+    </div>
+  </div>
+</div>
+<script src="script.js"></script>
+</body>
+</html>

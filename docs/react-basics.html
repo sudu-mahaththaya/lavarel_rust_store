@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paint Pages: HTML &amp; React Basics — Zero to Hero</title>
+<link rel="preconnect" href="https://fonts.bunny.net">
+<link href="https://fonts.bunny.net/css?family=instrument-sans:400,600,700,800" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="progress"></div>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="index.html"><span class="logo">K</span><span class="title">Zero → Hero</span><small>Laravel for Rust Tutorial</small></a>
+    <a class="nav-home" href="index.html">⌂ Course Home</a>
+    <h4>🌱 Beginner Track</h4>
+    <nav>
+      <a href="begin.html"><span class="num">👶</span>Start Here: How Web Apps Work</a>
+      <a href="ch0-steps.html"><span class="num">🐾</span>Your First Computer Steps</a>
+    </nav>
+    <h4>🔧 Skills Builder</h4>
+    <nav>
+      <a href="rust-basics.html"><span class="num">🦀</span>Meet Rust Gently</a>
+      <a href="react-basics.html" class="active"><span class="num">🎨</span>Paint Pages: HTML &amp; React</a>
+      <a href="git-github.html"><span class="num">🕰️</span>Git &amp; GitHub Time Machine</a>
+    </nav>
+    <h4>Getting Started</h4>
+    <nav>
+      <a href="ch1-setup.html"><span class="num">01</span>Setup &amp; First Server</a>
+      <a href="ch2-structure.html"><span class="num">02</span>Project Anatomy</a>
+    </nav>
+    <h4>Backend</h4>
+    <nav>
+      <a href="ch3-database.html"><span class="num">03</span>Database, Models &amp; Seeders</a>
+      <a href="ch4-auth.html"><span class="num">04</span>Auth &amp; Customer Accounts</a>
+      <a href="ch5-shop.html"><span class="num">05</span>Routes, Handlers &amp; the Shop</a>
+    </nav>
+    <h4>Core Features</h4>
+    <nav>
+      <a href="ch6-cart-checkout.html"><span class="num">06</span>Cart, COD &amp; Bank Transfer</a>
+      <a href="ch7-orders.html"><span class="num">07</span>Orders, Receipts &amp; Tracking</a>
+      <a href="ch8-dashboard.html"><span class="num">08</span>Customer Dashboard</a>
+      <a href="ch9-admin.html"><span class="num">09</span>Admin Panel &amp; Offers</a>
+    </nav>
+    <h4>The Craft</h4>
+    <nav>
+      <a href="ch10-uiux.html"><span class="num">10</span>UI / UX &amp; Mobile Design</a>
+      <a href="ch11-testing.html"><span class="num">11</span>Testing Like a Pro</a>
+      <a href="ch12-deploy.html"><span class="num">12</span>Deploy Free &amp; GitHub Pages</a>
+      <a href="stuck-help.html"><span class="num">🆘</span>Stuck? Troubleshooting</a>
+      <a href="mini-projects.html"><span class="num">🏆</span>Your Turn: Mini Projects</a>
+      <a href="cheatsheet.html"><span class="num">★</span>Command Cheat Sheet</a>
+      <a href="glossary.html"><span class="num">Aa</span>Glossary</a>
+    </nav>
+    <div class="side-foot">Full source code:<br><a href="https://github.com/sudu-mahaththaya/lavarel_rust_store" target="_blank" rel="noopener">github.com/sudu-mahaththaya/lavarel_rust_store</a></div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar"><button id="menuBtn" aria-label="Open menu">☰</button><span class="t-title">🎨 HTML &amp; React</span></div>
+    <div class="content">
+      <p class="kicker">Skills Builder · Step by Step</p>
+      <h1>Paint Pages: HTML &amp; React 🎨</h1>
+      <p class="lead">The frontend is the shop front people see and touch. You'll make a page by hand right now — no tools needed — then see how React turns the same idea into reusable pieces.</p>
+
+      <div class="callout kid"><span class="c-title">🧒 The 10-second picture</span><p><strong>HTML</strong> = what things are (a heading, a button). <strong>CSS</strong> = how they look (colours, sizes). <strong>React</strong> = building those things from reusable LEGO pieces that can change when you click.</p></div>
+
+      <h2>1. A whole web page in a tiny file</h2>
+      <p>Create <code class="inline">index.html</code> with this, save it, then <strong>double-click it</strong> to open in your browser. Surprise incoming:</p>
+      <div class="codeblock"><span class="file-label">index.html</span><pre><code>&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+  &lt;head&gt;
+    &lt;title&gt;My First Shop&lt;/title&gt;
+    &lt;style&gt;
+      body { font-family: sans-serif; text-align: center; }
+      button {
+        background: #4338ca; color: white;
+        padding: 12px 22px; border: 0; border-radius: 999px;
+        font-size: 16px; cursor: pointer;
+      }
+    &lt;/style&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+    &lt;h1&gt;Welcome to My Shop 🛍️&lt;/h1&gt;
+    &lt;p&gt;Cool shoes — only Rs 4,950!&lt;/p&gt;
+    &lt;button&gt;Add to Cart&lt;/button&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre></div>
+      <p><strong>Read the tags:</strong> words in <code class="inline">&lt;angle brackets&gt;</code> are labels telling the browser what each thing is — <code class="inline">&lt;h1&gt;</code> big heading, <code class="inline">&lt;p&gt;</code> paragraph, <code class="inline">&lt;button&gt;</code> button. The <code class="inline">&lt;style&gt;</code> part is CSS paint: colours, padding (space inside), rounded corners.</p>
+      <p>Change the colour, save, refresh the browser. You're styling a web page already. 🎨</p>
+
+      <h2>2. React: the same page as a LEGO piece</h2>
+      <p>Typing raw HTML for thousands of products would be madness. <strong>React</strong> lets us build a <em>piece</em> once — a <strong>component</strong> — and stamp it out many times with different values:</p>
+      <div class="codeblock"><span class="file-label">a React product card (the idea)</span><pre><code>function ProductCard(props) {
+  return (
+    &lt;div className="card"&gt;
+      &lt;h3&gt;{props.name}&lt;/h3&gt;
+      &lt;p&gt;Rs {props.price}&lt;/p&gt;
+      &lt;button&gt;Add to Cart&lt;/button&gt;
+    &lt;/div&gt;
+  );
+}
+
+// stamp it twice with different values:
+&lt;ProductCard name="Cool Shoes" price={4950} /&gt;
+&lt;ProductCard name="Sun Hat" price={1450} /&gt;</code></pre></div>
+      <ul>
+        <li><code class="inline">function ProductCard</code> — a reusable mini-recipe, like Rust functions.</li>
+        <li><code class="inline">{props.name}</code> — drop a value into the spelling. Curly braces = "put the variable here".</li>
+        <li><code class="inline">className</code> — React's spelling of the HTML <code class="inline">class</code> attribute.</li>
+      </ul>
+      <p>Our real shop card (<code class="inline">resources/js/components/ProductCard.tsx</code>, Chapter 5) is exactly this, plus pictures, stars and a wishlist heart. TypeScript adds safety labels (like Rust's strict teacher) so wrong values are caught early.</p>
+
+      <h2>3. Pages that react: state 🚦</h2>
+      <p>"State" is a value a component remembers. Change it, and React repaints instantly. A cart counter:</p>
+      <div class="codeblock"><span class="file-label">a clickable counter</span><pre><code>import { useState } from 'react';
+
+function CartCounter() {
+  const [count, setCount] = useState(0);   // remember a number, starts at 0
+  return (
+    &lt;button onClick={() =&gt; setCount(count + 1)}&gt;
+      Basket: {count} 🧺
+    &lt;/button&gt;
+  );
+}</code></pre></div>
+      <p>Click → <code class="inline">setCount</code> bumps the remembered number → React repaints with the new count. Every "Add to Cart", wishlist heart and filter in KDX Store works this way (with Inertia helping the server remember things too).</p>
+
+      <div class="callout exercise"><span class="c-title">✏️ Your mission</span><p>1) Build the hand-made <code class="inline">index.html</code> page and restyle it twice. 2) Add a second product by copying the HTML block. 3) Read the React card above out loud, pointing at each part's job. Then open the real <code class="inline">ProductCard.tsx</code> in the repo and spot the same pieces. 🏆</p></div>
+
+      <h2>Where painting appears in the real shop</h2>
+      <ul>
+        <li><strong>resources/js/pages/</strong> — full pages like <code class="inline">Shop/Index.tsx</code> (Chapter 5)</li>
+        <li><strong>resources/js/components/</strong> — reusable pieces like ProductCard and Stars</li>
+        <li><strong>resources/css/app.css</strong> — the paint palette (theme tokens, Chapter 10)</li>
+      </ul>
+
+      <div class="pager">
+        <a href="rust-basics.html"><span class="dir">← Back</span><span class="t">🦀 Meet Rust Gently</span></a>
+        <a class="next" href="git-github.html"><span class="dir">Next →</span><span class="t">🕰️ Git &amp; GitHub Time Machine</span></a>
+      </div>
+      <div class="footer">Zero → Hero Tutorial · <a href="https://github.com/sudu-mahaththaya/lavarel_rust_store" target="_blank" rel="noopener">KDX Store source on GitHub</a></div>
+    </div>
+  </div>
+</div>
+<script src="script.js"></script>
+</body>
+</html>
