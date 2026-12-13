@@ -1,3 +1,23 @@
+mod address;
+mod category;
+mod coupon;
+mod newsletter_subscriber;
+mod notification;
+mod order;
+mod order_item;
+mod product;
+mod review;
 mod user;
+mod wishlist_item;
 
+pub use address::{Address, AddressFactory};
+pub use category::{Category, CategoryFactory, CategoryPolicy};
+pub use coupon::{Coupon, CouponFactory, CouponPolicy, DiscountType};
+pub use newsletter_subscriber::{NewsletterSubscriber, NewsletterSubscriberFactory};
+pub use notification::{Notification, NotificationFactory};
+pub use order::{FulfillmentStatus, Order, OrderFactory, OrderPolicy, PaymentMethod, PaymentStatus};
+pub use order_item::{OrderItem, OrderItemFactory};
+pub use product::{Product, ProductFactory, ProductPolicy};
+pub use review::{Review, ReviewFactory, ReviewPolicy};
 pub use user::{User, UserFactory};
+pub use wishlist_item::{WishlistItem, WishlistItemFactory};

@@ -14,6 +14,8 @@ pub fn configure() -> ApplicationBuilder {
             ("APP_DEBUG", "true"),
             ("BCRYPT_ROUNDS", "4"),
             ("BROADCAST_CONNECTION", "discard"),
+            ("DATABASE_URL", "sqlite::memory:"),
+            ("DB_CONNECTION", "sqlite"),
             ("CACHE_STORE", "memory"),
             ("FEATURE_STORE", "memory"),
             ("INERTIA_SSR", "false"),

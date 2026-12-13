@@ -1,1 +1,12 @@
-pub mod welcome;
+pub mod account;
+pub mod admin;
+pub mod auth;
+pub mod cart_items;
+pub mod checkout;
+pub mod newsletter;
+pub mod orders;
+pub mod pages;
+pub mod payment_receipts;
+pub mod reviews;
+pub mod shop;
+pub mod uploads;
