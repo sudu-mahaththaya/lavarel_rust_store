@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glossary — Zero to Hero Tutorial</title>
+<link rel="preconnect" href="https://fonts.bunny.net">
+<link href="https://fonts.bunny.net/css?family=instrument-sans:400,600,700,800" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="progress"></div>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="index.html"><span class="logo">K</span><span class="title">Zero → Hero</span><small>Laravel for Rust Tutorial</small></a>
+    <a class="nav-home" href="index.html">⌂ Course Home</a>
+    <h4>Getting Started</h4>
+    <nav>
+      <a href="ch1-setup.html"><span class="num">01</span>Setup &amp; First Server</a>
+      <a href="ch2-structure.html"><span class="num">02</span>Project Anatomy</a>
+    </nav>
+    <h4>Backend</h4>
+    <nav>
+      <a href="ch3-database.html"><span class="num">03</span>Database, Models &amp; Seeders</a>
+      <a href="ch4-auth.html"><span class="num">04</span>Auth &amp; Customer Accounts</a>
+      <a href="ch5-shop.html"><span class="num">05</span>Routes, Handlers &amp; the Shop</a>
+    </nav>
+    <h4>Core Features</h4>
+    <nav>
+      <a href="ch6-cart-checkout.html"><span class="num">06</span>Cart, COD &amp; Bank Transfer</a>
+      <a href="ch7-orders.html"><span class="num">07</span>Orders, Receipts &amp; Tracking</a>
+      <a href="ch8-dashboard.html"><span class="num">08</span>Customer Dashboard</a>
+      <a href="ch9-admin.html"><span class="num">09</span>Admin Panel &amp; Offers</a>
+    </nav>
+    <h4>The Craft</h4>
+    <nav>
+      <a href="ch10-uiux.html"><span class="num">10</span>UI / UX &amp; Mobile Design</a>
+      <a href="ch11-testing.html"><span class="num">11</span>Testing Like a Pro</a>
+      <a href="ch12-deploy.html"><span class="num">12</span>Deploy Free &amp; GitHub Pages</a>
+      <a href="cheatsheet.html"><span class="num">★</span>Command Cheat Sheet</a>
+      <a href="glossary.html" class="active"><span class="num">Aa</span>Glossary</a>
+    </nav>
+    <div class="side-foot">Full source code:<br><a href="https://github.com/sudu-mahaththaya/lavarel_rust_store" target="_blank" rel="noopener">github.com/sudu-mahaththaya/lavarel_rust_store</a></div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar"><button id="menuBtn" aria-label="Open menu">☰</button><span class="t-title">Aa Glossary</span></div>
+    <div class="content">
+      <p class="kicker">Reference</p>
+      <h1>Glossary</h1>
+      <p class="lead">The vocabulary of this stack — and exactly where each term shows up in KDX Store.</p>
+
+      <div class="table-wrap"><table>
+        <tr><th>Term</th><th>Plain-English meaning</th><th>Learn it in</th></tr>
+        <tr><td><strong>Inertia</strong></td><td>A way to build single-page apps without a separate API: the server returns a page component name + props, and the frontend swaps pages in the browser without full reloads.</td><td><a href="ch2-structure.html">Ch 2</a></td></tr>
+        <tr><td><strong>SSR</strong></td><td>Server-Side Rendering: React pages are also rendered on the server (for fast first paint / SEO), then hydrated in the browser.</td><td><a href="ch11-testing.html">Ch 11</a></td></tr>
+        <tr><td><strong>Handler</strong></td><td>The Rust function that handles one route: reads typed input, touches the DB, returns an Inertia page or redirect.</td><td><a href="ch5-shop.html">Ch 5</a></td></tr>
+        <tr><td><strong>Extractor</strong></td><td>A typed function argument the framework fills for you — <code>Auth</code>, <code>Query&lt;T&gt;</code>, <code>Valid&lt;T&gt;</code>, <code>Path&lt;String&gt;</code>. Invalid input is rejected before your code runs.</td><td><a href="ch5-shop.html">Ch 5</a></td></tr>
+        <tr><td><strong>Shared props</strong></td><td>Data attached to every page by middleware (<code>HandleInertiaRequests</code>): current user, cart count, shop config.</td><td><a href="ch2-structure.html">Ch 2</a></td></tr>
+        <tr><td><strong>Migration</strong></td><td>A small, timestamped file describing one schema change. Forward-only: shipped migrations are never edited.</td><td><a href="ch3-database.html">Ch 3</a></td></tr>
+        <tr><td><strong>Factory</strong></td><td>A recipe for generating believable test/demo rows, with named states (<code>admin()</code>, <code>out_of_stock()</code>).</td><td><a href="ch3-database.html">Ch 3</a></td></tr>
+        <tr><td><strong>Policy</strong></td><td>The rule object answering "may this user do that?" — e.g. only admins manage the catalogue.</td><td><a href="ch9-admin.html">Ch 9</a></td></tr>
+        <tr><td><strong>Seeder</strong></td><td>Code that fills a fresh database with demo data: admin user, categories, products, coupons.</td><td><a href="ch3-database.html">Ch 3</a></td></tr>
+        <tr><td><strong>Decimal money</strong></td><td>Prices stored as exact decimals (<code>decimal(12,2)</code>), serialized as strings — never float, so Rs 19,999.00 stays exact.</td><td><a href="ch3-database.html">Ch 3</a></td></tr>
+        <tr><td><strong>Slug / SKU</strong></td><td>Slug = human URL id (<code>/products/wireless-earbuds-pro…</code>); SKU = stock-facing code (<code>LK-0001</code>) support can find.</td><td><a href="ch5-shop.html">Ch 5</a></td></tr>
+        <tr><td><strong>COD</strong></td><td>Cash on Delivery: the customer pays cash to the courier when the parcel arrives. The default (and most trusted) payment in Sri Lanka.</td><td><a href="ch6-cart-checkout.html">Ch 6</a></td></tr>
+        <tr><td><strong>Session cart</strong></td><td>The cart stored in the session cookie/server session — works for guests, no account or DB table needed.</td><td><a href="ch6-cart-checkout.html">Ch 6</a></td></tr>
+        <tr><td><strong>access_token</strong></td><td>An unguessable per-order secret that lets a guest open their order page from the confirmation link. Never sent to the frontend list APIs (<code>#[serde(skip)]</code>).</td><td><a href="ch7-orders.html">Ch 7</a></td></tr>
+        <tr><td><strong>Snapshot</strong></td><td>Order items copy name+price at purchase time, so later catalogue edits never rewrite history or invoices.</td><td><a href="ch7-orders.html">Ch 7</a></td></tr>
+        <tr><td><strong>Private disk</strong></td><td>Uploads stored outside <code>public/</code> (bank receipts) — reachable only through an admin-only download route.</td><td><a href="ch7-orders.html">Ch 7</a></td></tr>
+        <tr><td><strong>Notification row</strong></td><td>A database row shown in-app ("order dispatched") instead of sending email. Simple, instant, testable.</td><td><a href="ch8-dashboard.html">Ch 8</a></td></tr>
+        <tr><td><strong>is_featured / is_offer</strong></td><td>Admin-set flags: featured products appear in homepage picks; offers appear in the Offers rail/page — decided by a human, never auto-derived from discounts.</td><td><a href="ch9-admin.html">Ch 9</a></td></tr>
+        <tr><td><strong>Feature test</strong></td><td>An HTTP-level test that drives the app like a browser (routes, forms, sessions) and asserts props + database state.</td><td><a href="ch11-testing.html">Ch 11</a></td></tr>
+        <tr><td><strong>Blueprint</strong></td><td>Render's <code>render.yaml</code> file that describes the whole hosted service (runtime, plan, env vars) as code.</td><td><a href="ch12-deploy.html">Ch 12</a></td></tr>
+        <tr><td><strong>Legacy GitHub Pages</strong></td><td>Serving a static folder (<code>/docs</code>) straight from a branch — no build step, republishes on every push.</td><td><a href="ch12-deploy.html">Ch 12</a></td></tr>
+      </table></div>
+
+      <div class="pager">
+        <a href="cheatsheet.html"><span class="dir">← Back</span><span class="t">★ · Command Cheat Sheet</span></a>
+        <a class="next" href="index.html"><span class="dir">Finish →</span><span class="t">Course Home</span></a>
+      </div>
+      <div class="footer">Zero → Hero Tutorial · <a href="https://github.com/sudu-mahaththaya/lavarel_rust_store" target="_blank" rel="noopener">KDX Store source on GitHub</a></div>
+    </div>
+  </div>
+</div>
+<script src="script.js"></script>
+</body>
+</html>

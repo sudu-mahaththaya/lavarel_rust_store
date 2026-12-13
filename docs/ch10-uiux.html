@@ -38,6 +38,7 @@
       <a href="ch11-testing.html"><span class="num">11</span>Testing Like a Pro</a>
       <a href="ch12-deploy.html"><span class="num">12</span>Deploy Free &amp; GitHub Pages</a>
       <a href="cheatsheet.html"><span class="num">★</span>Command Cheat Sheet</a>
+      <a href="glossary.html"><span class="num">Aa</span>Glossary</a>
     </nav>
     <div class="side-foot">Full source code:<br><a href="https://github.com/sudu-mahaththaya/lavarel_rust_store" target="_blank" rel="noopener">github.com/sudu-mahaththaya/lavarel_rust_store</a></div>
   </aside>
@@ -48,6 +49,11 @@
       <p class="kicker">Chapter 10 · The Craft</p>
       <h1>UI / UX &amp; Mobile Design</h1>
       <p class="lead">Most Sri Lankan shoppers are on phones, and COD buyers are (rightly) suspicious of new online stores. The design therefore optimises for two things: thumb-friendly mobile, and trust signals at the exact moment of decision.</p>
+
+      <figure class="shot">
+        <img src="assets/kdx-store.png" alt="KDX Store homepage in the indigo and orange brand theme" loading="lazy">
+        <figcaption>The storefront in its final theme: deep indigo brand colour, orange accents, calm trust-first copy.</figcaption>
+      </figure>
 
       <h2>1. A theme as design tokens</h2>
       <p>Tailwind v4 theme tokens in <code class="inline">resources/css/app.css</code> define the palette once — deep indigo <code class="inline">brand-*</code> + orange <code class="inline">accent-*</code> (replacing an earlier green). Every component uses semantic tokens, so a rebrand is a token change, not a find-and-replace:</p>
