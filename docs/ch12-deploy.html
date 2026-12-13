@@ -14,6 +14,11 @@
   <aside class="sidebar" id="sidebar">
     <a class="brand" href="index.html"><span class="logo">K</span><span class="title">Zero → Hero</span><small>Laravel for Rust Tutorial</small></a>
     <a class="nav-home" href="index.html">⌂ Course Home</a>
+    <h4>🌱 Beginner Track</h4>
+    <nav>
+      <a href="begin.html"><span class="num">👶</span>Start Here: How Web Apps Work</a>
+      <a href="ch0-steps.html"><span class="num">🐾</span>Your First Computer Steps</a>
+    </nav>
     <h4>Getting Started</h4>
     <nav>
       <a href="ch1-setup.html"><span class="num">01</span>Setup &amp; First Server</a>
@@ -49,6 +54,10 @@
       <p class="kicker">Chapter 12 · The Craft</p>
       <h1>Deploy Free: Docker, Render &amp; GitHub Pages</h1>
       <p class="lead">The app compiles to one binary plus static assets, so it deploys anywhere Docker runs. This chapter ships it to Render's free tier — and this very tutorial site to GitHub Pages.</p>
+
+      <div class="callout kid"><span class="c-title">🧒 Super-simple summary</span><p>🚀 <strong>In 10-year-old words:</strong> We put our shop on the internet for free, so anyone anywhere can visit it — like opening the doors to the whole world!</p></div>
+
+      
 
       <h2>1. What the server actually needs</h2>
       <p>Per the framework deployment guide: a <strong>release binary</strong> with migrations compiled in, plus three folders beside it — <code class="inline">public/</code> (built assets), <code class="inline">resources/views/</code>, and a writable <code class="inline">storage/</code>. The server listens on <code class="inline">127.0.0.1:8000</code> by default; in containers set <code class="inline">SERVER_HOST=0.0.0.0</code> and <code class="inline">SERVER_PORT</code> (hosts inject <code class="inline">$PORT</code> — the entrypoint translates it).</p>

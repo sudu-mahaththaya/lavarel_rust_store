@@ -14,6 +14,11 @@
   <aside class="sidebar" id="sidebar">
     <a class="brand" href="index.html"><span class="logo">K</span><span class="title">Zero → Hero</span><small>Laravel for Rust Tutorial</small></a>
     <a class="nav-home" href="index.html">⌂ Course Home</a>
+    <h4>🌱 Beginner Track</h4>
+    <nav>
+      <a href="begin.html"><span class="num">👶</span>Start Here: How Web Apps Work</a>
+      <a href="ch0-steps.html"><span class="num">🐾</span>Your First Computer Steps</a>
+    </nav>
     <h4>Getting Started</h4>
     <nav>
       <a href="ch1-setup.html"><span class="num">01</span>Setup &amp; First Server</a>
@@ -49,6 +54,10 @@
       <p class="kicker">Chapter 07 · Core Features</p>
       <h1>Orders, Receipts &amp; Tracking</h1>
       <p class="lead">What happens after "Place Order": a trackable order page for guests and customers, private bank-receipt uploads that only admins can view, and printable invoices.</p>
+
+      <div class="callout kid"><span class="c-title">🧒 Super-simple summary</span><p>📦 <strong>In 10-year-old words:</strong> After ordering, anyone can track their parcel with the order number. Receipt photos go in a locked drawer only the manager can open.</p></div>
+
+      
 
       <h2>1. Guest access without accounts</h2>
       <p>Every order gets: a human <code class="inline">order_number</code> (for phone support and parcels), the buyer's phone, and a random <code class="inline">access_token</code> marked <code class="inline">#[serde(skip)]</code> so it never leaks into JSON. Guests open <code class="inline">/orders/{order_number}?token=…</code>; anyone can use <strong>Track Order</strong> with order number + phone:</p>

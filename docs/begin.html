@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Start Here · How Web Apps Work (Super Simple) — Zero to Hero</title>
+<link rel="preconnect" href="https://fonts.bunny.net">
+<link href="https://fonts.bunny.net/css?family=instrument-sans:400,600,700,800" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="progress"></div>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="index.html"><span class="logo">K</span><span class="title">Zero → Hero</span><small>Laravel for Rust Tutorial</small></a>
+    <a class="nav-home" href="index.html">⌂ Course Home</a>
+    <h4>🌱 Beginner Track</h4>
+    <nav>
+      <a href="begin.html" class="active"><span class="num">👶</span>Start Here: How Web Apps Work</a>
+      <a href="ch0-steps.html"><span class="num">🐾</span>Your First Computer Steps</a>
+    </nav>
+    <h4>Getting Started</h4>
+    <nav>
+      <a href="ch1-setup.html"><span class="num">01</span>Setup &amp; First Server</a>
+      <a href="ch2-structure.html"><span class="num">02</span>Project Anatomy</a>
+    </nav>
+    <h4>Backend</h4>
+    <nav>
+      <a href="ch3-database.html"><span class="num">03</span>Database, Models &amp; Seeders</a>
+      <a href="ch4-auth.html"><span class="num">04</span>Auth &amp; Customer Accounts</a>
+      <a href="ch5-shop.html"><span class="num">05</span>Routes, Handlers &amp; the Shop</a>
+    </nav>
+    <h4>Core Features</h4>
+    <nav>
+      <a href="ch6-cart-checkout.html"><span class="num">06</span>Cart, COD &amp; Bank Transfer</a>
+      <a href="ch7-orders.html"><span class="num">07</span>Orders, Receipts &amp; Tracking</a>
+      <a href="ch8-dashboard.html"><span class="num">08</span>Customer Dashboard</a>
+      <a href="ch9-admin.html"><span class="num">09</span>Admin Panel &amp; Offers</a>
+    </nav>
+    <h4>The Craft</h4>
+    <nav>
+      <a href="ch10-uiux.html"><span class="num">10</span>UI / UX &amp; Mobile Design</a>
+      <a href="ch11-testing.html"><span class="num">11</span>Testing Like a Pro</a>
+      <a href="ch12-deploy.html"><span class="num">12</span>Deploy Free &amp; GitHub Pages</a>
+      <a href="cheatsheet.html"><span class="num">★</span>Command Cheat Sheet</a>
+      <a href="glossary.html"><span class="num">Aa</span>Glossary</a>
+    </nav>
+    <div class="side-foot">Full source code:<br><a href="https://github.com/sudu-mahaththaya/lavarel_rust_store" target="_blank" rel="noopener">github.com/sudu-mahaththaya/lavarel_rust_store</a></div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar"><button id="menuBtn" aria-label="Open menu">☰</button><span class="t-title">🌱 Start Here</span></div>
+    <div class="content">
+      <p class="kicker">Beginner Track · No Experience Needed</p>
+      <h1>Start Here: How Web Apps Work 🛍️</h1>
+      <p class="lead">Never built anything with code before? Perfect. This page explains everything with a simple story about a shop — then Chapters 1–12 help you build that exact shop, step by step.</p>
+
+      <div class="callout kid"><span class="c-title">🧒 The one-sentence idea</span><p>A web app is a shop that lives inside computers. People visit it in their browser, ask for things, and the computer answers. You are going to build that whole shop yourself.</p></div>
+
+      <h2>1. Think of a real shop 🏪</h2>
+      <p>Imagine a small shop on your street. It has four important parts:</p>
+      <div class="table-wrap"><table>
+        <tr><th>Part of the shop</th><th>What it does</th><th>In a web app we call it…</th></tr>
+        <tr><td>The shop front &amp; sign board</td><td>Pretty colours and words people see from the road</td><td><strong>Frontend</strong> — the pages you see</td></tr>
+        <tr><td>The shopkeeper inside</td><td>Listens to customers, finds things, gives answers</td><td><strong>Backend</strong> — the thinking program</td></tr>
+        <tr><td>The big notebook register</td><td>Remembers every product, price and order</td><td><strong>Database</strong> — the remembering part</td></tr>
+        <tr><td>The customer at the door</td><td>Looks, asks questions, buys things</td><td><strong>Browser</strong> — Chrome, Safari, etc.</td></tr>
+      </table></div>
+      <p>Our shop is called <strong>KDX Store</strong>. It sells things online in Sri Lanka, and people pay <strong>cash when the delivery comes to their door</strong>. That way of paying is called <strong>COD — Cash on Delivery</strong>.</p>
+
+      <h2>2. What happens when someone clicks a button?</h2>
+      <p>Follow one click, like a waiter taking an order in a restaurant:</p>
+      <ol>
+        <li>🧑 <strong>The customer (browser)</strong> taps <em>"Add to Cart"</em>.</li>
+        <li>🛎️ <strong>The waiter (internet)</strong> carries the message to the kitchen fast — this message is called a <strong>request</strong>.</li>
+        <li>👨‍🍳 <strong>The cook (backend program)</strong> hears the order: "one shoe, size 9".</li>
+        <li>📓 <strong>The notebook (database)</strong> is checked: "Do we have it? What's the price?"</li>
+        <li>🍽️ <strong>Back to the table (response)</strong>: the browser shows the cart with the shoe inside. Done!</li>
+      </ol>
+      <div class="callout kid"><span class="c-title">💡 Words to remember</span><p><strong>Request</strong> = asking. <strong>Response</strong> = answering. Every click on every website in the world is just asking and answering, very very fast.</p></div>
+
+      <h2>3. What is a "server"? 🖥️</h2>
+      <p>A <strong>server</strong> is just a computer that stays awake all the time, waiting to answer requests. Our shop program (the backend) will run on a server. When someone opens your shop, the server sends them the pages.</p>
+      <p>Later (Chapter 12) we will put our server on a free computer on the internet, so anyone in the world can visit — just like a real shop opening its doors.</p>
+
+      <h2>4. What is "code"? ⌨️</h2>
+      <p>Code is instructions written for the computer, line by line, like a recipe:</p>
+      <div class="codeblock"><span class="file-label">a recipe every computer understands</span><pre><code>Step 1: Open the notebook.
+Step 2: Find the price of shoes.
+Step 3: Show the price to the customer.</code></pre></div>
+      <p>The computer follows instructions <strong>exactly</strong>, one step at a time, super fast, and never gets tired or forgets. If we write a wrong step, we get an error — that is normal! Every programmer on Earth gets errors every day. Fixing them is part of the game (Chapter 11 teaches you how).</p>
+
+      <h2>5. Our two languages 🧱🎨</h2>
+      <div class="table-wrap"><table>
+        <tr><th>Language</th><th>Its job in our shop</th><th>Simple picture</th></tr>
+        <tr><td><strong>Rust</strong></td><td>The backend brain: orders, prices, logins, safety</td><td>🧱 Strong LEGO bricks — everything must fit perfectly, so the shop doesn't break</td></tr>
+        <tr><td><strong>React</strong> (with TypeScript)</td><td>The frontend paint: pages, buttons, colours people tap</td><td>🎨 Paint brushes and stickers for the shop front</td></tr>
+        <tr><td><strong>HTML</strong></td><td>The skeleton of every page</td><td>🦴 The bones under the paint</td></tr>
+      </table></div>
+      <p>You do <strong>not</strong> need to know these first. The chapters teach each piece right before you use it, with real code you can copy and try.</p>
+
+      <h2>6. How we will build — one small step at a time 🐢</h2>
+      <ol>
+        <li><strong>Draw</strong> what we want (a shop with products and orders).</li>
+        <li><strong>Build a tiny piece</strong> (one page, one notebook table).</li>
+        <li><strong>Try it.</strong> See it work with your own eyes.</li>
+        <li><strong>Fix mistakes</strong> if something looks wrong — mistakes are teachers, not failures.</li>
+        <li><strong>Build the next piece.</strong> Basket → checkout → orders → accounts → admin → go live!</li>
+      </ol>
+      <p>That is the secret of all programmers: <strong>small steps, try often</strong>. Nobody types a whole app in one go. Nobody does.</p>
+
+      <div class="callout exercise"><span class="c-title">✏️ Mini-check (answers below)</span><p>1) Who is the "shopkeeper" in a web app?<br>2) What do we call the notebook that remembers everything?<br>3) When you tap a button, what travels to the server?</p><p><strong>Answers:</strong> 1) The backend program. 2) The database. 3) A request — then the server sends back a response.</p></div>
+
+      <h2>Your path from here</h2>
+      <ol>
+        <li><strong>Next:</strong> <a href="ch0-steps.html">Your First Computer Steps</a> — folders, the terminal, and running your very first command. Five friendly minutes.</li>
+        <li>Then <a href="ch1-setup.html">Chapter 1</a> sets up the real tools (Rust + Node).</li>
+        <li>Keep going chapter by chapter. Each one ends with a <em>Try it</em> box — do it, don't just read!</li>
+        <li>Stuck on a word? The <a href="glossary.html">Glossary</a> explains it twice: normally, and super-simply.</li>
+      </ol>
+
+      <div class="pager">
+        <a href="index.html"><span class="dir">← Back</span><span class="t">Course Home</span></a>
+        <a class="next" href="ch0-steps.html"><span class="dir">Next →</span><span class="t">🐾 Your First Computer Steps</span></a>
+      </div>
+      <div class="footer">Zero → Hero Tutorial · <a href="https://github.com/sudu-mahaththaya/lavarel_rust_store" target="_blank" rel="noopener">KDX Store source on GitHub</a></div>
+    </div>
+  </div>
+</div>
+<script src="script.js"></script>
+</body>
+</html>

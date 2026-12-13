@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your First Computer Steps — Zero to Hero</title>
+<link rel="preconnect" href="https://fonts.bunny.net">
+<link href="https://fonts.bunny.net/css?family=instrument-sans:400,600,700,800" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="progress"></div>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="index.html"><span class="logo">K</span><span class="title">Zero → Hero</span><small>Laravel for Rust Tutorial</small></a>
+    <a class="nav-home" href="index.html">⌂ Course Home</a>
+    <h4>🌱 Beginner Track</h4>
+    <nav>
+      <a href="begin.html"><span class="num">👶</span>Start Here: How Web Apps Work</a>
+      <a href="ch0-steps.html" class="active"><span class="num">🐾</span>Your First Computer Steps</a>
+    </nav>
+    <h4>Getting Started</h4>
+    <nav>
+      <a href="ch1-setup.html"><span class="num">01</span>Setup &amp; First Server</a>
+      <a href="ch2-structure.html"><span class="num">02</span>Project Anatomy</a>
+    </nav>
+    <h4>Backend</h4>
+    <nav>
+      <a href="ch3-database.html"><span class="num">03</span>Database, Models &amp; Seeders</a>
+      <a href="ch4-auth.html"><span class="num">04</span>Auth &amp; Customer Accounts</a>
+      <a href="ch5-shop.html"><span class="num">05</span>Routes, Handlers &amp; the Shop</a>
+    </nav>
+    <h4>Core Features</h4>
+    <nav>
+      <a href="ch6-cart-checkout.html"><span class="num">06</span>Cart, COD &amp; Bank Transfer</a>
+      <a href="ch7-orders.html"><span class="num">07</span>Orders, Receipts &amp; Tracking</a>
+      <a href="ch8-dashboard.html"><span class="num">08</span>Customer Dashboard</a>
+      <a href="ch9-admin.html"><span class="num">09</span>Admin Panel &amp; Offers</a>
+    </nav>
+    <h4>The Craft</h4>
+    <nav>
+      <a href="ch10-uiux.html"><span class="num">10</span>UI / UX &amp; Mobile Design</a>
+      <a href="ch11-testing.html"><span class="num">11</span>Testing Like a Pro</a>
+      <a href="ch12-deploy.html"><span class="num">12</span>Deploy Free &amp; GitHub Pages</a>
+      <a href="cheatsheet.html"><span class="num">★</span>Command Cheat Sheet</a>
+      <a href="glossary.html"><span class="num">Aa</span>Glossary</a>
+    </nav>
+    <div class="side-foot">Full source code:<br><a href="https://github.com/sudu-mahaththaya/lavarel_rust_store" target="_blank" rel="noopener">github.com/sudu-mahaththaya/lavarel_rust_store</a></div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar"><button id="menuBtn" aria-label="Open menu">☰</button><span class="t-title">🐾 First Steps</span></div>
+    <div class="content">
+      <p class="kicker">Beginner Track · Hands-On</p>
+      <h1>Your First Computer Steps 🐾</h1>
+      <p class="lead">Folders, files, and the magical typing window called the terminal — explained slowly, with your very first commands. Ten minutes, promise.</p>
+
+      <div class="callout kid"><span class="c-title">🧒 You already know this</span><p>A <strong>folder</strong> is like a school bag pocket. A <strong>file</strong> is a notebook page inside it. Typing commands is like giving the computer short written orders. That's all — let's play.</p></div>
+
+      <h2>1. Meet the terminal (the typing window) ⌨️</h2>
+      <p>Programmers talk to computers by <strong>typing short orders</strong> and pressing <strong>Enter</strong>. The window where you type is called the <strong>terminal</strong> (on Windows it might say "PowerShell" or "Command Prompt" — same idea).</p>
+      <ul>
+        <li><strong>Type</strong> the words exactly as written (lowercase/uppercase matters).</li>
+        <li>Press <strong>Enter</strong> to send the order.</li>
+        <li>The computer answers below. Then it waits for the next order.</li>
+      </ul>
+      <p>Open your terminal now. On most computers: search "terminal" or "PowerShell" in the start menu / apps. You should see a blinking cursor — the computer is listening. 👂</p>
+
+      <h2>2. Your first three commands — try them now</h2>
+      <div class="codeblock"><span class="file-label">terminal — type these, press Enter after each</span><pre><code>echo Hello, computer!
+pwd
+ls</code></pre></div>
+      <p><strong>What should happen:</strong></p>
+      <ul>
+        <li><code class="inline">echo Hello, computer!</code> → the computer repeats your words back. 🎉 <em>You just gave your first order!</em></li>
+        <li><code class="inline">pwd</code> → shows <strong>where you are</strong> (which folder you're standing in).</li>
+        <li><code class="inline">ls</code> → shows <strong>what is inside</strong> this folder (files and folders).</li>
+      </ul>
+      <div class="callout kid"><span class="c-title">💡 Remember</span><p><code class="inline">pwd</code> = "where am I?" · <code class="inline">ls</code> = "what's here?" · <code class="inline">cd folder-name</code> = "walk into that folder". Programmers type these hundreds of times a day!</p></div>
+
+      <h2>3. Make your own folder &amp; file 📁</h2>
+      <div class="codeblock"><span class="file-label">terminal</span><pre><code>mkdir my-first-shop
+cd my-first-shop
+echo "My shop will be amazing!" &gt; hello.txt
+ls</code></pre></div>
+      <p><strong>What should happen:</strong> a new folder <code class="inline">my-first-shop</code> appears, you step inside it, and a file <code class="inline">hello.txt</code> is created. Open it (double-click in your file explorer) — your sentence is inside! You just <em>created a file with commands</em>. That's programming.</p>
+
+      <h2>4. Copy-paste is allowed (pros do it too) ✂️</h2>
+      <p>Every code block in this tutorial has a <strong>Copy code</strong> button (top-right of the dark box). Click it, then paste into the terminal or your editor with <code class="inline">Ctrl+V</code> / <code class="inline">Cmd+V</code>. Typing everything by hand is slow and error-prone — smart programmers copy, then read and understand.</p>
+
+      <h2>5. When something goes wrong 😿 (it will — that's fine)</h2>
+      <p>Sometimes the computer answers in <strong>red text</strong>. That's an <strong>error message</strong> — the computer saying "I didn't understand that." It is <em>not</em> broken, and neither are you. Do this:</p>
+      <ol>
+        <li><strong>Don't panic.</strong> Errors happen to every programmer, every day, forever.</li>
+        <li><strong>Read the last lines</strong> — they usually say what went wrong.</li>
+        <li><strong>Check typos</strong> — one wrong letter changes everything (<code class="inline">m-,kdir</code> ≠ <code class="inline">mkdir</code>).</li>
+        <li><strong>Try again slowly.</strong> Type it fresh instead of pressing ↑ (up arrow repeats your last command — handy!).</li>
+      </ol>
+      <div class="callout exercise"><span class="c-title">✏️ Practice mission</span><p>1) Make a folder, step inside, list what's there.<br>2) Create a file that says your name.<br>3) Type a wrong command on purpose (e.g. <code class="inline">ecohi</code>) and read what the computer answers. Congratulations — you survived your first error! 🎉</p></div>
+
+      <h2>6. Words you'll meet (super-simple meanings)</h2>
+      <div class="table-wrap"><table>
+        <tr><th>Word</th><th>Super-simple meaning</th></tr>
+        <tr><td><strong>Terminal</strong></td><td>The window where you type orders for the computer</td></tr>
+        <tr><td><strong>Command</strong></td><td>One short order you type, like <code>ls</code></td></tr>
+        <tr><td><strong>Folder / directory</strong></td><td>A pocket that holds files (same thing, two names)</td></tr>
+        <tr><td><strong>Install</strong></td><td>Put a new tool onto your computer so you can use it</td></tr>
+        <tr><td><strong>Run</strong></td><td>Start a program and watch it work</td></tr>
+        <tr><td><strong>Error</strong></td><td>The computer saying "please try again differently"</td></tr>
+        <tr><td><strong>Git / GitHub</strong></td><td>A time-machine diary for your code, kept safe online</td></tr>
+      </tr></table></div>
+      <p>More words live in the <a href="glossary.html">Glossary</a> — every term there now has a super-simple meaning too.</p>
+
+      <h2>Ready for the real tools? 🧰</h2>
+      <p>You now know how to talk to your computer. Next, <a href="ch1-setup.html">Chapter 1</a> installs the two big tools we need — <strong>Rust</strong> (the strict LEGO-brick language for the shop's brain) and <strong>Node</strong> (helper for the paint tools) — then turns our shop on for the first time.</p>
+
+      <div class="pager">
+        <a href="begin.html"><span class="dir">← Back</span><span class="t">👶 Start Here: How Web Apps Work</span></a>
+        <a class="next" href="ch1-setup.html"><span class="dir">Next →</span><span class="t">01 · Setup &amp; First Server</span></a>
+      </div>
+      <div class="footer">Zero → Hero Tutorial · <a href="https://github.com/sudu-mahaththaya/lavarel_rust_store" target="_blank" rel="noopener">KDX Store source on GitHub</a></div>
+    </div>
+  </div>
+</div>
+<script src="script.js"></script>
+</body>
+</html>

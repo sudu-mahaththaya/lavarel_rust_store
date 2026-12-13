@@ -253,3 +253,13 @@ figure.shot figcaption { text-align: center; color: var(--muted); font-size: 13.
     .sidebar-backdrop.show { display: block; }
     .side-close-btn { text-align: center; }
 }
+
+/* --- Beginner track --- */
+.callout.kid { background: #fdf4ff; border: 1.5px dashed #c084fc; }
+.callout.kid .c-title { color: #9333ea; }
+[data-theme="dark"] .callout.kid { background: #241238; border-color: #7e22ce; }
+.begin-flag {
+    display: inline-block; background: #f0fdf4; border: 1.5px solid #86efac; color: #15803d;
+    font-weight: 800; font-size: 13px; border-radius: 999px; padding: 6px 14px; margin: 4px 0 2px;
+}
+[data-theme="dark"] .begin-flag { background: #12241a; }
