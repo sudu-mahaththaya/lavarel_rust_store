@@ -1,0 +1,44 @@
+# Render Blueprint - free web service for KDX Store (see DEPLOY.md)
+services:
+  - type: web
+    name: kdx-store
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /up
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      # Paste the generated production key here when Render prompts you.
+      - key: APP_KEY
+        sync: false
+      # Must match the public URL exactly, or the app rejects requests.
+      - key: APP_URL
+        value: https://kdx-store.onrender.com
+      - key: DATABASE_URL
+        value: sqlite://storage/app/database.sqlite?mode=rwc
+      - key: SESSION_DRIVER
+        value: database
+      - key: CACHE_STORE
+        value: database
+      - key: QUEUE_CONNECTION
+        value: sync
+      # Business details - fill in with the real shop values in the dashboard.
+      - key: SHOP_PHONE
+        sync: false
+      - key: SHOP_EMAIL
+        sync: false
+      - key: SHOP_HOURS
+        sync: false
+      - key: BUSINESS_REG_NO
+        sync: false
+      - key: BANK_NAME
+        sync: false
+      - key: BANK_BRANCH
+        sync: false
+      - key: BANK_ACCOUNT_NAME
+        sync: false
+      - key: BANK_ACCOUNT_NUMBER
+        sync: false

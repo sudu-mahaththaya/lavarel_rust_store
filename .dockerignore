@@ -1,0 +1,9 @@
+.git
+.env
+.env.backup
+/target
+/node_modules
+/public/build
+/storage/app/database.sqlite*
+/bootstrap/ssr
+*.log
