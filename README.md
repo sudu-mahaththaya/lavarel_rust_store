@@ -109,3 +109,11 @@ npm run check
 ```
 
 Production uses PostgreSQL (`database-postgres`); SQLite is also enabled for tests.
+
+## 📚 Learn: Zero to Hero Tutorial
+
+A free 12-chapter master tutorial for building this exact app from scratch — setup, database, auth, shop, COD checkout, orders, dashboard, admin, UI/UX, testing and free deployment, with real code from this repo:
+
+**➡️ https://sudu-mahaththaya.github.io/lavarel_rust_store/**
+
+Source lives in [`docs/`](docs/index.html) and is published via GitHub Pages on every push to `main`.
